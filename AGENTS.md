@@ -1,6 +1,6 @@
 # Engineering instructions
 
-Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). Phase 3 offline acceptance is complete. Wait for separate approval before Phase 4 or additional live runs.
+Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). The local lab includes the [Phase 5 dashboard](frontend/README.md). Wait for separate approval before Phase 6 or additional live runs.
 
 Keep oracle expectations outside provider requests. Never export Evidence, raw snapshots, responses or results. Run paired offline checks after changing the catalog, policy or evaluator. Version fixture and expectation changes together.
 
@@ -14,4 +14,4 @@ For each approved task
 4. Add positive, negative and failure tests under the relevant test directory. Run focused tests and the applicable suite per [testing strategy](docs/TESTING_STRATEGY.md). Diagnose, fix and repeat until green or blocked. Review security and the final diff.
 5. Update contracts, task status and regression cases. Report changes, actual commands and results, gaps and next steps. Never claim unexecuted tests or hypothetical metrics.
 
-Stop for major design decisions. Obtain approval before installing dependencies, using paid services or pushing changes. Never bypass isolation, run destructive commands or contact real accounts. No frontend or distributed services in the MVP.
+Stop for major design decisions. Obtain approval before installing dependencies, using paid services or pushing changes. Never bypass isolation, run destructive commands or contact real accounts. Keep the offline CLI independent of the web stack. Run frontend tests, build and local Playwright checks for dashboard changes.

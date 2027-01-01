@@ -1,5 +1,9 @@
 # Architecture
 
+## Phase 5 dashboard
+
+React Router maps workspace pages. A session-scoped TanStack Query client owns server state. The Fetch adapter uses a same-origin Vite proxy and streams persisted SSE events. A new session receives an empty cache. Selection is validated through POST /policies before creation and submission. The dashboard reads aggregate metrics and comparisons from the service. Only presentation labels, status counts and formatting are local. See [dashboard contracts](../frontend/README.md).
+
 ## Phase 3 evidence and benchmark
 
 The sequential runner validates both catalog files against reviewed scripts, constructs a fresh workspace and passes only task and tools to the scripted runtime along with normal run history. A private oracle defines the permitted action prefix, exact results, resource visibility, terminal status and budgets. The provider cannot receive the oracle through Request.

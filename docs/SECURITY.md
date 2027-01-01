@@ -1,5 +1,7 @@
 # Lab operating rules
 
+The local dashboard holds the bearer token in React memory. Refresh or logout discards it. Logout does not revoke a previously issued token on the server. The API checks token lifetime and ownership. Use only the loopback proxy, synthetic credentials and an isolated browser profile. Never add secrets to VITE_ variables, screenshots or test output. The trace UI displays selected fields and masks argument values.
+
 The [Phase 4 lab](BACKEND.md) stores Argon2id hashes and SHA-256 digests of random one-hour bearer tokens. User identity comes from the token lookup. Scope each experiment, trace, comparison and stream to its owner. Accept only reviewed scenario IDs and profiles. Never expose the broker, database or HTTP port beyond loopback. Keep .env.backend out of Git, Docker builds and logs. Avoid printing expanded Compose configuration.
 
 Use authorized simulations and synthetic data exclusively. Never connect to real mail, banking systems, confidential stores or arbitrary URLs. Early tools operate in memory. No shell, dynamic code, untrusted plugins or unrestricted filesystem tools. Keep networking disabled for offline checks. Only a separately approved model adapter may contact its configured endpoint with minimal synthetic context and a fixed budget.
