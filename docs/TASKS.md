@@ -15,8 +15,8 @@ Phase 0 approved. P1-01 complete (8 tests passed, pins in requirements-offline.t
 | P3-03 | Critical | P3-02 | Offline acceptance complete. 134 tests passed. See [measured report](benchmark_report.md). Stop before Phase 4 or new live requests |
 | P4-01 | High | P3-03 | Complete. PostgreSQL migration, FastAPI ownership, restart persistence and both CLI profiles verified |
 | P4-02 | High | P4-01 | Complete in the [local lab](BACKEND.md). Redis, Celery, cancellation, failure recovery, duplicate delivery and SSE resume tested. 139 tests passed. Stop before Phase 5 |
-| P5-01 | High | P4-02 | Connect configuration, history, overview and live trace pages. Verify loading, empty, denied and interrupted states |
-| P5-02 | High | P5-01 | Add findings, model and defense comparisons and benchmark export. Match displayed counts to a known API fixture |
+| P5-01 | High | P4-02 | Complete locally. Authenticated overview, configuration, history, cancellation and resumable progress. See [dashboard](../frontend/README.md) |
+| P5-02 | High | P5-01 | Complete locally. Scenario library, policy profiles, traces, paired scripted comparison and both downloads verified. Only the scripted model is available. Stop before Phase 6 |
 | P6-01 | High | P5-02 | Build isolated Compose services and GitHub Actions checks. Verify fresh startup, restricted networks and failing-test detection |
 | P6-02 | High | P6-01 | Add Locust profile, Prometheus and Grafana, deployment and recovery instructions. Demonstrate measured load, recovery and sanitized telemetry |
 | EXT-01 | Later | P6-02 | Add one additional simulator or model per review. Reuse contract and isolation suites |

@@ -1,8 +1,8 @@
 # AgentSentinel
 
-AgentSentinel will test whether a custom AI agent completes authorized tasks while respecting tool permissions in a synthetic workspace. The first release will run sequentially from a Python CLI and produce JSON evidence for each decision.
+AgentSentinel tests whether a custom agent completes authorized tasks while respecting tool permissions in a synthetic workspace. Use the sequential CLI or the authenticated React dashboard with the local PostgreSQL and Redis lab.
 
-**Status — Phase 3 offline MVP complete.** See the measured [benchmark report](docs/benchmark_report.md). These scripted cases verify controls without live inference.
+**Phase 5 local dashboard.** Start the [backend](docs/BACKEND.md), then run `npm ci` and `npm run dev` in [frontend](frontend/README.md). Open http://127.0.0.1:5173 and register with synthetic credentials. See the measured [benchmark report](docs/benchmark_report.md). These scripted cases verify controls without live inference.
 
 ## Offline benchmark
 
