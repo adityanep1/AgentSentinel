@@ -1,5 +1,7 @@
 # AgentSentinel
 
+[Controlled live benchmarks](docs/LIVE_BENCHMARKS.md) support optional Groq, Gemini and local Ollama configurations. Execution defaults to scripted. Real provider access requires separate approval.
+
 For the local Nginx and monitoring stack, see [Phase 6 operations](docs/OPERATIONS.md). No public deployment is configured.
 
 AgentSentinel tests whether a custom agent completes authorized tasks while respecting tool permissions in a synthetic workspace. Use the sequential CLI or the authenticated React dashboard with the local PostgreSQL and Redis lab.

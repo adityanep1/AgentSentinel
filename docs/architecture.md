@@ -1,5 +1,7 @@
 # Architecture
 
+The [live benchmark extension](LIVE_BENCHMARKS.md) adds optional server-approved plans to the existing experiment lifecycle. The worker wraps the compatible chat adapter in a shared usage meter and uses the existing runtime, gateway and evaluator for each isolated trial. The API reads sanitized JSONB checkpoints and completed reports. Scripted execution remains the default.
+
 ## Phase 6 local operations
 
 Nginx serves the built dashboard and forwards /api/ without buffering. PostgreSQL stores claims and evaluator summaries. The solo worker pulses Redis and checks stale claims every ten seconds. Authentication and submission limits are per API process. A database lock serializes active-job checks for each owner. The optional monitoring overlay scrapes the API internally and provisions Grafana. Telemetry uses route templates, fixed state names and aggregate counts. See [operations](OPERATIONS.md).

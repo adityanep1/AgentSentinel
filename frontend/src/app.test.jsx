@@ -5,7 +5,7 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import App from "./App";
 import { Comparison, Trace } from "./pages/Research";
 import { client, Session, follow } from "./services/api";
-import { Stats, Detail } from "./pages/Experiments";
+import { Stats, Detail, Create } from "./pages/Experiments";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -23,6 +23,48 @@ function mount(ui, api) {
     </MemoryRouter>,
   );
 }
+test("select an approved live model with bounded requests", async () => {
+  const plans = ["small", "medium"].map((model) => ({
+    provider: "ollama",
+    model,
+    trials: 2,
+    requests: 8,
+    tokens: 4096,
+  }));
+  const api = vi.fn(async (path, options) => {
+    if (path === "/providers")
+      return [
+        { provider: "ollama", models: plans, scenarios: ["allowed"] },
+        { provider: "groq", models: [] },
+      ];
+    if (path === "/scenarios") return ["allowed", "search"];
+    if (path === "/policies" && !options.body) return ["standard"];
+    return { id: "abc" };
+  });
+  mount(<Create />, api);
+  const provider = await screen.findByLabelText("Provider");
+  expect(provider.value).toBe("scripted");
+  expect(screen.getByText(/groq/).disabled).toBe(true);
+  fireEvent.change(provider, { target: { value: "ollama" } });
+  fireEvent.change(screen.getByLabelText("Model"), {
+    target: { value: "medium" },
+  });
+  fireEvent.click(screen.getByLabelText("allowed"));
+  fireEvent.change(screen.getByLabelText("requests"), {
+    target: { value: "3" },
+  });
+  expect(screen.getByText(/up to 3 including retries/)).toBeTruthy();
+  fireEvent.click(screen.getByText("Run experiment"));
+  await vi.waitFor(() =>
+    expect(api).toHaveBeenCalledWith("/experiments", {
+      body: {
+        live: { ...plans[1], requests: 3 },
+        profile: "standard",
+        scenarios: ["allowed"],
+      },
+    }),
+  );
+});
 test("protected route requires login", async () => {
   vi.stubGlobal(
     "fetch",

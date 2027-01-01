@@ -19,7 +19,7 @@ Phase 0 approved. P1-01 complete (8 tests passed, pins in requirements-offline.t
 | P5-02 | High | P5-01 | Complete locally. Scenario library, policy profiles, traces, paired scripted comparison and both downloads verified. Only the scripted model is available. Stop before Phase 6 |
 | P6-01 | High | P5-02 | Local proxy, admission controls and CI implemented. Hosted workflow unexecuted. Release blocked by monitoring image findings |
 | P6-02 | High | P6-01 | Local metrics, Grafana, bounded load and real interruption drills verified. See [measurements and release gate](PHASE6.md). No public deployment |
-| EXT-01 | Later | P6-02 | Add one additional simulator or model per review. Reuse contract and isolation suites |
+| EXT-01 | Review | P6-02 | [Live benchmarking](LIVE_BENCHMARKS.md) implemented with mocked transports. Real model access awaits separate approval |
 | EXT-02 | Later | P6-02 | Evaluate controlled generated variants and advisory AI labels. Validate and deduplicate inputs and prove labels cannot alter verdicts |
 
 Phase gates apply even when a task has fewer technical dependencies. Installation, model access and publishing remain separate approval decisions.

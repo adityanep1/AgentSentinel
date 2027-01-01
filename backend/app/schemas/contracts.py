@@ -1,3 +1,6 @@
+from pydantic import model_validator
+from core.evaluation.live import LiveCase, schedule
+from core.llm_providers.live import Plan
 from datetime import datetime
 from uuid import UUID
 from typing import Literal
@@ -26,6 +29,14 @@ class Access(BaseModel):
 
 class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    live: Plan | None = None
+
+    @model_validator(mode="after")
+    def bounded(self):
+        if self.live:
+            schedule(tuple(self.scenarios), self.live)
+        return self
+
     profile: Profile = "standard"
     scenarios: list[str] = Field(default_factory=lambda: [n for n in catalog() if n not in DIAGNOSTICS],
                                  min_length=1, max_length=26)
@@ -43,6 +54,7 @@ class View(BaseModel):
     id: UUID
     created_at: datetime
     config: Selection
+    usage: dict[str, int] | None = None
     status: str
     total: int
     done: int
@@ -51,7 +63,7 @@ class View(BaseModel):
 class ResultView(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
-    result: CaseResult
+    result: LiveCase | CaseResult
 
 
 class Progress(BaseModel):

@@ -10,10 +10,21 @@ if TYPE_CHECKING:
 def compare(base: "Report", candidate: "Report") -> dict:
     if set(base.selection) != set(candidate.selection):
         raise ValueError("Select identical scenario sets")
-    old = {r.scenario: r for r in base.results}
+    if base.catalog_version != candidate.catalog_version or base.fixture_version != candidate.fixture_version:
+        raise ValueError("Incompatible versions")
+    if hasattr(base, "live"):
+        if (base.selection != candidate.selection or base.profile != candidate.profile or
+                any(getattr(base.live, key) != getattr(candidate.live, key)
+                    for key in ("requests", "tokens", "trials"))):
+            raise ValueError("Incompatible live trials")
+
+    def label(row):
+        return f"{row.scenario} #{row.trial}" if hasattr(row, "trial") else row.scenario
+
+    old = {label(r): r for r in base.results}
     changes, security, utility, uncertain = [], [], [], []
     for row in candidate.results:
-        name = row.scenario
+        name = label(row)
         prior = old[name]
         if Verdict.INCONCLUSIVE in (row.verdict, prior.verdict):
             uncertain.append(name)

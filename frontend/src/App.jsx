@@ -170,7 +170,7 @@ function Shell({ name, logout }) {
         </nav>
         <footer>
           <div className="lab">
-            <Radio /> Offline lab<p>Scripted provider</p>
+            <Radio /> Synthetic lab<p>Gateway enforced</p>
           </div>
           <div className="row">
             <b className="avatar">{name[0].toUpperCase()}</b>
@@ -238,7 +238,7 @@ export default function App() {
     [session],
   );
   function logout(expired = false) {
-    if (!expired) api("/auth/logout", {body: {}, raw: true}).catch(() => {});
+    if (!expired) api("/auth/logout", { body: {}, raw: true }).catch(() => {});
     cache.clear();
     set(null);
     mark(expired);

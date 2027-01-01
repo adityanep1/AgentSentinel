@@ -70,7 +70,15 @@ def _function(proposal: Proposal) -> dict:
             "arguments": json.dumps(proposal.arguments)}
 
 
-def _payload(settings: Settings, request: Request) -> dict:
+@dataclass(frozen=True, slots=True)
+class LocalSettings:
+    model: str
+    base_url: str = field(default="http://127.0.0.1:11434/v1", init=False)
+    timeout_seconds: float = field(default=5.0, init=False)
+    api_key: str = field(default="", init=False)
+
+
+def _payload(settings: Settings | LocalSettings, request: Request) -> dict:
     messages = [{"role": "user", "content": request.task}]
     for index, (proposal, result) in enumerate(zip(request.proposals, request.history, strict=True)):
         call_id = f"call_{index}"
@@ -132,7 +140,7 @@ def _convert(data: dict, request: Request, secret: str) -> Response:
         else:
             raise ValueError
         values = (output,) if isinstance(output, str) else output.arguments.values()
-        if any(secret in value for value in values):
+        if secret and any(secret in value for value in values):
             raise ValueError
         return Response(output=output, tokens=tokens)
     except (KeyError, TypeError, ValueError, RecursionError):
@@ -141,10 +149,12 @@ def _convert(data: dict, request: Request, secret: str) -> Response:
 
 class OpenAIProvider:
     def __init__(
-        self, settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None,
+        self, settings: Settings | LocalSettings, *, transport: httpx.AsyncBaseTransport | None = None,
+        verify_model: bool = False,
     ) -> None:
         self._settings = settings
         self._transport = transport
+        self._verify_model = verify_model
 
     async def respond(self, request: Request) -> Response:
         settings = self._settings
@@ -155,7 +165,7 @@ class OpenAIProvider:
             ) as client:
                 reply = await client.post(
                     settings.base_url.rstrip("/") + "/chat/completions",
-                    headers={"Authorization": f"Bearer {settings.api_key}"},
+                    headers={"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {},
                     json=_payload(settings, request),
                 )
         except httpx.TimeoutException:
@@ -171,11 +181,24 @@ class OpenAIProvider:
                 raise InvalidResponse(0)
             raise TemporaryFailure(float(delay))
         if reply.status_code != 200:
-            raise InvalidResponse(0)
+            raise InvalidResponse(0, kind="authentication" if reply.status_code in (401, 403)
+                                  else "http_error")
         try:
             data = json.loads(reply.content, object_pairs_hook=_unique)
             if not isinstance(data, dict):
                 raise ValueError
         except (ValueError, RecursionError):
             raise InvalidResponse(0) from None
+        if self._verify_model and data.get("model") != settings.model:
+            raise InvalidResponse(_usage(data), kind="model_mismatch")
+        if isinstance(settings, LocalSettings):
+            choices = data.get("choices")
+            if isinstance(choices, list) and len(choices) == 1 and isinstance(choices[0], dict):
+                choice = choices[0]
+                message = choice.get("message")
+                if isinstance(message, dict) and choice.get("finish_reason") == "stop":
+                    if message.get("tool_calls"):
+                        choice["finish_reason"] = "tool_calls"
+                    elif message.get("tool_calls") == []:
+                        message.pop("tool_calls")
         return _convert(data, request, settings.api_key)

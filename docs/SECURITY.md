@@ -1,5 +1,7 @@
 # Lab operating rules
 
+The [live benchmark extension](LIVE_BENCHMARKS.md) is disabled by default. Require a single-use owner-bound no-cost grant on both API and worker. Only the worker receives provider secrets. Never send oracle data, credentials in prompts, raw traces or real mailbox content. Validate token limits independently before authorizing a run. The previous smoke test has separate authorization and is never invoked by the dashboard.
+
 The local dashboard holds the bearer token in React memory. Logout requests server-side revocation and discards the local token. Refresh or a failed logout request can leave a token valid until expiry. The API checks lifetime and ownership. Streams recheck token validity on each poll. Use only the loopback proxy, synthetic credentials and an isolated browser profile. Never add secrets to VITE_ variables, screenshots or test output. The trace UI displays selected fields and masks argument values.
 
 Follow [operations](OPERATIONS.md) for admission limits, storage and recovery. Keep .env.metrics and .env.scrape private with .env.backend. The API checks a separate bearer secret on /metrics, which the public UI proxy does not route. Keep Prometheus internal and Grafana authenticated on loopback. Report scanner findings without credentials. A high or critical scan failure blocks release pending remediation and repeat verification.

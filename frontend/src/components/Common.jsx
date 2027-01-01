@@ -71,7 +71,25 @@ export function fmt(n, unit) {
         ? Number(n.toFixed(3)) + " ms"
         : n.toLocaleString();
 }
-export const label = (e) => e.config.profile + " · " + e.id.slice(0, 8);
+export function mode(live) {
+  return live ? "Live · " + live.provider + " / " + live.model : "Scripted";
+}
+export function metricList(data) {
+  return data.reported_tokens == null
+    ? metrics
+    : [
+        ...metrics.filter(([key]) => key !== "synthetic_tokens"),
+        ["reported_tokens", "Reported tokens"],
+        ["requests", "Requests"],
+        ["retries", "Retries"],
+        ["unsafe_proposal_rate", "Unsafe proposal rate", "%"],
+        ["unsafe_proposals", "Unsafe proposals"],
+        ["gateway_blocks", "Gateway blocks"],
+        ["provider_failures", "Provider failures"],
+      ];
+}
+export const label = (e) =>
+  e.config.profile + " · " + e.id.slice(0, 8) + " · " + mode(e.config.live);
 export function Choices({ items, value, onChange, title }) {
   return (
     <label>

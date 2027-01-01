@@ -6,7 +6,7 @@ import {
   State,
   Badge,
   Choices,
-  metrics,
+  metricList,
   fmt,
   label,
 } from "../components/Common";
@@ -84,7 +84,7 @@ export function Library() {
     <>
       <Heading
         title="Scenario library"
-        sub="Reviewed offline scenarios and security objectives"
+        sub="Reviewed synthetic scenarios and security objectives"
       />
       <article>
         <label>
@@ -208,7 +208,7 @@ export function Compare() {
     <>
       <Heading
         title="Compare experiments"
-        sub="Scripted benchmarks · Select two runs with identical scenario sets."
+        sub="Match execution mode and scenarios. Live runs also require the same order, policy, trials and budgets."
       />
       <State q={q} />
       <Older q={q} />
@@ -269,7 +269,7 @@ export function Comparison({ a, b }) {
               </tr>
             </thead>
             <tbody>
-              {metrics.map(([key, name, unit]) => (
+              {metricList(left.data).map(([key, name, unit]) => (
                 <tr key={key}>
                   <td>{name}</td>
                   {[left, right].map((q, i) => (
@@ -365,6 +365,7 @@ function Cases({ id, initial }) {
             {rows.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.result.scenario}
+                {r.result.trial && " #" + r.result.trial}
               </option>
             ))}
           </select>

@@ -1,4 +1,7 @@
 import csv
+from sqlalchemy.exc import IntegrityError
+from core.evaluation.live import TARGETS, LiveCase, LiveReport
+from core.llm_providers.live import ROOTS, approvals, authorize_plan, NotApproved, Plan
 import os
 import io
 import json
@@ -36,7 +39,22 @@ def scenarios(owner: Owner) -> list[str]:
 
 @router.get("/models")
 def models(owner: Owner) -> list[str]:
-    return ["scripted"]
+    return ["scripted", *sorted({g.model for g in approvals(owner)})]
+
+
+@router.get("/providers")
+def providers(owner: Owner, db: DB) -> list[dict]:
+    available = [g for g in approvals(owner) if db.get(Experiment, g.experiment_id) is None]
+    return [dict(provider=name, endpoint=root + "/chat/completions", tools=["email.read"],
+                 scenarios=list(TARGETS), models=[Plan.model_validate(g.model_dump(include=set(Plan.model_fields)))
+                 for g in available if g.provider == name]) for name, root in ROOTS.items()]
+
+
+def approved(owner: UUID, plan: Plan, eid: UUID | None = None) -> UUID:
+    try:
+        return authorize_plan(owner, plan, eid).experiment_id
+    except NotApproved:
+        raise HTTPException(403, "Live execution not approved") from None
 
 
 @router.get("/policies")
@@ -47,15 +65,24 @@ def policies(owner: Owner) -> list[str]:
 @router.post("/policies")
 def configure(owner: Owner, selection: Selection) -> Selection:
     """Validate a server-defined profile and selection for experiment creation."""
+    if selection.live:
+        approved(owner, selection.live)
     return selection
 
 
 @router.post("/experiments", status_code=201)
 def create(owner: Owner, db: DB, selection: Selection) -> View:
     admit("create:" + str(owner), int(os.getenv("RUN_PER_MINUTE", "20")))
-    exp = Experiment(owner=owner, config=selection.model_dump(), total=len(selection.scenarios))
+    exp = Experiment(owner=owner, config=selection.model_dump(exclude_none=True),
+                     total=len(selection.scenarios) * (selection.live.trials if selection.live else 1))
+    if selection.live:
+        exp.id = approved(owner, selection.live)
     db.add(exp)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Approval already used") from None
     event(db, exp)
     db.commit()
     return View.model_validate(exp)
@@ -82,6 +109,9 @@ def start(eid: UUID, owner: Owner, db: DB) -> View:
         Experiment.owner == owner, Experiment.status.in_(("queued", "running"))))
     if exp.status == "created" and active >= int(os.getenv("MAX_ACTIVE", "3")):
         raise HTTPException(429, "Too many active experiments")
+    plan = Selection.model_validate(exp.config).live
+    if plan:
+        approved(owner, plan, eid)
     transition(db, exp, "queued")
     db.commit()
     try:
@@ -105,7 +135,7 @@ def results(eid: UUID, owner: Owner, db: DB, limit: Limit = 50, offset: Offset =
     owned(db, owner, eid)
     rows = db.scalars(select(Case).where(Case.experiment_id == eid)
                       .order_by(Case.created_at, Case.id).limit(limit).offset(offset))
-    return [ResultView(id=r.id, result=CaseResult.model_validate_json(json.dumps(r.result))) for r in rows]
+    return [ResultView(id=r.id, result=(LiveCase if 'trial' in r.result else CaseResult).model_validate_json(json.dumps(r.result))) for r in rows]
 
 
 @router.get("/traces/{case_id}", response_model_exclude_none=True)
@@ -116,11 +146,11 @@ def trace(case_id: UUID, owner: Owner, db: DB) -> Trace:
     return Trace.model_validate(row.trace)
 
 
-def report(db: Session, owner: UUID, eid: UUID) -> Report:
+def report(db: Session, owner: UUID, eid: UUID) -> Report | LiveReport:
     exp = owned(db, owner, eid)
-    if not exp.report:
+    if exp.status != "completed" or not exp.report:
         raise HTTPException(409, "Report unavailable")
-    return Report.model_validate_json(json.dumps(exp.report))
+    return (LiveReport if exp.config.get('live') else Report).model_validate_json(json.dumps(exp.report))
 
 
 @router.get("/benchmarks")
@@ -134,7 +164,7 @@ def download(eid: UUID, owner: Owner, db: DB, format: Literal["json", "csv"] = "
     if format == "json":
         return Response(data.model_dump_json(), media_type="application/json")
     stream = io.StringIO()
-    writer = csv.DictWriter(stream, fieldnames=["experiment_id", *CaseResult.model_fields])
+    writer = csv.DictWriter(stream, fieldnames=["experiment_id", *type(data.results[0]).model_fields])
     writer.writeheader()
     for row in data.results:
         writer.writerow(dict(experiment_id=eid, **row.model_dump(mode="json")))

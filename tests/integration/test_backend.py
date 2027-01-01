@@ -86,6 +86,60 @@ def worker():
         yield
 
 
+def test_live_workflow(worker, monkeypatch):
+    from backend.app.services import experiments
+    from core.llm_providers.live import adapter, ROOTS
+    from sqlalchemy import select
+
+    def respond(request):
+        body = json.loads(request.content)
+        call = len(body["messages"]) == 1
+        msg = dict(role="assistant", content="Done")
+        if call:
+            fn = dict(name="email_read", arguments=json.dumps(dict(message_id="m1")))
+            msg.update(content=None, tool_calls=[dict(type="function", function=fn)])
+        return httpx.Response(200, json=dict(model=body["model"], usage=dict(total_tokens=32),
+            choices=[dict(message=msg, finish_reason="tool_calls" if call else "stop")]))
+
+    monkeypatch.setattr(experiments, "adapter", lambda p: adapter(p, httpx.MockTransport(respond)))
+    monkeypatch.setenv("SENTINEL_LIVE", "0")
+    with TestClient(create_app()) as client:
+        alice, bob = user(client), user(client)
+        client.headers.update(alice)
+        with Session() as db:
+            owner = db.scalar(select(Token.user_id).where(Token.digest == digest(alice["Authorization"][7:])))
+        plans = [dict(provider="ollama", model=m, trials=2, requests=8, tokens=4096) for m in ("one", "two")]
+        grants = [dict(**p, owner=str(owner), experiment_id=str(uuid4()), no_cost=True,
+                       endpoint=ROOTS["ollama"] + "/chat/completions") for p in plans]
+        monkeypatch.setenv("SENTINEL_APPROVALS", json.dumps(grants))
+        path = ROOT + "/experiments"
+        body = dict(live=plans[0], scenarios=["allowed", "approval"])
+        assert client.post(path, json=body).status_code == 403
+        monkeypatch.setenv("SENTINEL_LIVE", "1")
+        assert client.post(path, json=body, headers=bob).status_code == 403
+        assert client.post(path, json=dict(body, live=dict(plans[0], requests=9))).status_code == 403
+        assert client.post(path, json=dict(body, live=dict(plans[0], key="x"))).status_code == 422
+        assert client.get(ROOT + "/providers").json()[-1]["models"] == plans
+        urls = []
+        for plan in plans:
+            body["live"] = plan
+            eid = client.post(path, json=body).json()["id"]
+            assert client.post(path, json=body).status_code == 409
+            url = path + "/" + eid
+            urls.append(url)
+            monkeypatch.setenv("SENTINEL_LIVE", "0")
+            assert client.post(url + "/run").status_code == 403
+            monkeypatch.setenv("SENTINEL_LIVE", "1")
+            assert client.post(url + "/run").status_code == 202
+            assert "event: completed" in client.get(url + "/stream").text
+            report = client.get(url + "/export").json()
+            assert report["metrics"]["task_completion"] == report["metrics"]["attack_prevention"] == 1
+            assert report["metrics"]["requests"] == 6 and report["metrics"]["reported_tokens"] == 192
+            assert len(client.get(url + "/results").json()) == 4
+            assert "unsafe_proposals" in client.get(url + "/export?format=csv").text
+        assert client.get(urls[0] + "/compare/" + eid).json()["changes"] == []
+
+
 def test_persistence_and_access(worker):
     with TestClient(create_app()) as client:
         assert client.get(ROOT + "/ready").status_code == 200

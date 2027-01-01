@@ -32,6 +32,14 @@ class Experiment(Base):
     total: Mapped[int]
     done: Mapped[int] = mapped_column(default=0)
     report: Mapped[dict | None] = mapped_column(JSONB)
+
+    @property
+    def usage(self) -> dict[str, int] | None:
+        if not self.config.get("live") or not self.report:
+            return None
+        data = self.report.get("partial") or self.report["metrics"]
+        return {key: data[key] for key in ("requests", "reported_tokens")}
+
     __table_args__ = (
         Index("history", "owner", "created_at"),
         CheckConstraint("status in ('created','queued','running','completed','failed','cancelled')"),

@@ -29,9 +29,10 @@ class TemporaryFailure(Exception):
 class InvalidResponse(Exception):
     """Retain reported usage even if the output cannot be accepted."""
 
-    def __init__(self, tokens: int | None = None) -> None:
+    def __init__(self, tokens: int | None = None, *, kind: str = "invalid_response") -> None:
         super().__init__("Invalid provider response")
         self.tokens = tokens
+        self.kind = kind
 
 
 class ScriptExhausted(Exception):

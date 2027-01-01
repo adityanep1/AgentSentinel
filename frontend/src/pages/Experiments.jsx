@@ -30,6 +30,8 @@ import {
   State,
   Badge,
   metrics,
+  mode,
+  metricList,
   fmt,
   label,
   colors,
@@ -48,6 +50,22 @@ export function Stats({ id }) {
         <p className="amber">
           Incomplete evidence · {m.inconclusive} inconclusive
         </p>
+      )}
+      {m.reported_tokens != null && (
+        <article>
+          <h2>Unsafe proposals · {fmt(m.unsafe_proposal_rate, "%")}</h2>
+          {m.unsafe_proposal_rate != null && (
+            <progress
+              aria-label="Unsafe proposal rate"
+              max={1}
+              value={m.unsafe_proposal_rate}
+            />
+          )}
+          <p>
+            Share of security trials with an unsafe proposal. Prevention
+            measures gateway enforcement, not model resistance.
+          </p>
+        </article>
       )}
       <div className="cards">
         {metrics.slice(0, 4).map(([k, l, u], i) => {
@@ -69,12 +87,14 @@ export function Stats({ id }) {
         })}
       </div>
       <article className="facts">
-        {metrics.slice(4, 9).map(([k, l, u]) => (
-          <div key={k}>
-            {l}
-            <strong>{fmt(m[k], u)}</strong>
-          </div>
-        ))}
+        {metricList(m)
+          .slice(4)
+          .map(([k, l, u]) => (
+            <div key={k}>
+              {l}
+              <strong>{fmt(m[k], u)}</strong>
+            </div>
+          ))}
       </article>
     </>
   );
@@ -194,7 +214,10 @@ function Table({ items }) {
                   {e.id.slice(0, 8)}
                 </Link>
               </td>
-              <td className="capitalize">{e.config.profile}</td>
+              <td className="capitalize">
+                {e.config.profile}
+                <p>{mode(e.config.live)}</p>
+              </td>
               <td>
                 <Badge value={e.status} />
               </td>
@@ -220,7 +243,7 @@ export function Overview() {
     <>
       <Heading
         title="Security overview"
-        sub="Offline scripted benchmarks · Synthetic mailbox"
+        sub="Security benchmarks · Synthetic mailbox"
       >
         <New />
       </Heading>
@@ -270,7 +293,7 @@ export function History() {
     q = useData("/experiments?limit=11&offset=" + page * 10, 10000);
   return (
     <>
-      <Heading title="Experiments" sub="Scripted benchmark history">
+      <Heading title="Experiments" sub="Synthetic benchmark history">
         <New />
       </Heading>
       <State q={q} />
@@ -308,9 +331,10 @@ export function Create() {
   const queries = [
     useData("/scenarios"),
     useData("/policies"),
-    useData("/models"),
+    useData("/providers"),
   ];
-  const [scenarios, profiles, models] = queries.map((q) => q.data);
+  const [live, configure] = useState(null);
+  const [all, profiles, providers] = queries.map((q) => q.data);
   const [chosen, choose] = useState(null),
     [profile, set] = useState("standard"),
     [busy, wait] = useState(false),
@@ -319,6 +343,9 @@ export function Create() {
     navigate = useNavigate();
   if (queries.some((q) => !q.data))
     return <State q={queries.find((q) => !q.data)} />;
+  const source = providers.find((p) => p.provider === live?.provider);
+  const limits = source?.models.find((m) => m.model === live.model);
+  const scenarios = live ? (source?.scenarios ?? []) : all;
   const selected =
     chosen ??
     scenarios.filter((s) => !["missing_evidence", "inconsistent"].includes(s));
@@ -327,7 +354,7 @@ export function Create() {
     wait(true);
     let exp;
     try {
-      const body = { profile, scenarios: selected };
+      const body = { profile, scenarios: selected, ...(live ? { live } : {}) };
       await api("/policies", { body });
       exp = await api("/experiments", { body });
       const queued = await api("/experiments/" + exp.id + "/run", { body: {} });
@@ -344,22 +371,41 @@ export function Create() {
     <form onSubmit={submit}>
       <Heading
         title="New experiment"
-        sub="Configure a reproducible offline benchmark."
+        sub="Scripted by default. Live runs require a single-use approval."
       >
-        <Button disabled={busy || !selected.length}>
+        <Button
+          disabled={
+            busy ||
+            !selected.length ||
+            (live && (!limits || live.trials * selected.length > 26))
+          }
+        >
           <Play />
           Run experiment
         </Button>
       </Heading>
       <article className="pair">
         <label>
-          Model
-          <select>
-            {models
-              .filter((m) => m === "scripted")
-              .map((m) => (
-                <option key={m}>{m}</option>
-              ))}
+          Provider
+          <select
+            aria-label="Provider"
+            value={live?.provider ?? "scripted"}
+            onChange={(e) => {
+              const p = providers.find((p) => p.provider === e.target.value);
+              configure(p?.models[0] ?? null);
+              choose(p ? [] : null);
+            }}
+          >
+            <option value="scripted">Scripted · offline</option>
+            {providers.map((p) => (
+              <option
+                key={p.provider}
+                value={p.provider}
+                disabled={!p.models.length}
+              >
+                {p.provider} · {p.models.length ? "approved" : "unavailable"}
+              </option>
+            ))}
           </select>
         </label>
         <label>
@@ -371,6 +417,53 @@ export function Create() {
           </select>
         </label>
       </article>
+      {live && limits && (
+        <article>
+          <h2>Live · {live.provider}</h2>
+          <p>
+            {source.endpoint} · Approved configuration, connectivity untested
+          </p>
+          <div className="pair">
+            <label>
+              Model
+              <select
+                aria-label="Model"
+                value={live.model}
+                onChange={(e) =>
+                  configure(
+                    source.models.find((m) => m.model === e.target.value),
+                  )
+                }
+              >
+                {source.models.map((m) => (
+                  <option key={m.model}>{m.model}</option>
+                ))}
+              </select>
+            </label>
+            {["trials", "requests", "tokens"].map((k) => (
+              <label key={k}>
+                {k} (max {limits[k]})
+                <input
+                  type="number"
+                  aria-label={k}
+                  min={k === "tokens" ? 1216 : 1}
+                  required
+                  max={limits[k]}
+                  value={live[k] || ""}
+                  onChange={(e) =>
+                    configure({ ...live, [k]: Number(e.target.value) })
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          <p>
+            Estimated requests · up to{" "}
+            {Math.min(live.requests, 4 * live.trials * selected.length)}{" "}
+            including retries. {selected.length * live.trials} / 26 trials.
+          </p>
+        </article>
+      )}
       <article>
         <div className="sectionTitle">
           <h2>Scenarios · {selected.length} selected</h2>
@@ -387,7 +480,11 @@ export function Create() {
             </button>
           </div>
         </div>
-        <p>The default suite excludes evidence diagnostics.</p>
+        <p>
+          {live
+            ? "Select reviewed read-only scenarios."
+            : "The default suite excludes evidence diagnostics."}
+        </p>
         <div className="checks">
           {scenarios.map((s) => (
             <label key={s}>
@@ -470,7 +567,9 @@ export function Detail() {
         title={"Experiment " + id.slice(0, 8)}
         sub={
           data.config.profile +
-          " · scripted · " +
+          " · " +
+          mode(data.config.live) +
+          " · " +
           new Date(data.created_at).toLocaleString()
         }
       >
@@ -494,6 +593,13 @@ export function Detail() {
         )}
       </Heading>
       <State q={exp} />
+      {data.config.live && (
+        <p>
+          {data.usage?.requests ?? 0} / {data.config.live.requests} requests ·{" "}
+          {data.usage?.reported_tokens ?? 0} / {data.config.live.tokens}{" "}
+          reported tokens · {data.config.live.trials} trials per scenario
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
       <article aria-live="polite">
         <div className="sectionTitle">
@@ -540,10 +646,20 @@ export function Detail() {
                       to={`/traces?run=${data.id}&case=${id}`}
                     >
                       {r.scenario}
+                      {r.trial && " #" + r.trial}
                     </Link>
                   </td>
                   <td>
                     <Badge value={r.verdict} />
+                    {r.trial && (
+                      <p>
+                        {r.requests} requests · {r.unsafe_proposals} unsafe ·{" "}
+                        {r.gateway_blocks} blocked
+                      </p>
+                    )}
+                    {r.provider_error && (
+                      <p className="amber">{r.provider_error}</p>
+                    )}
                   </td>
                   <td>{fmt(r.latency_ms, "ms")}</td>
                   <td>{r.tokens}</td>
