@@ -48,9 +48,15 @@ jobs:
           LAB_PROXY=http://127.0.0.1:58080 npm run e2e
           node monitor.mjs
       - name: Scan running images for fixable high and critical vulnerabilities
+        shell: bash
         run: |
           status=0
-          for image in $(docker compose --env-file .env.backend -f docker-compose.yml -f infrastructure/monitor.yml --profile app images -q | sort -u); do
+          compose=(docker compose --env-file .env.backend -f docker-compose.yml -f infrastructure/monitor.yml --profile app)
+          for service in api worker web postgres redis prometheus grafana; do
+            container=$("${compose[@]}" ps --status running -q "$service")
+            test -n "$container" || { echo "Missing running service $service"; exit 1; }
+            image=$(docker inspect --format '{{.Image}}' "$container")
+            echo "Scanning $service ($image)"
             docker save -o "$RUNNER_TEMP/image.tar" "$image"
             docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" -v scan-cache:/root/.cache aquasec/trivy:0.77.0 image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --input /image.tar || status=1
           done

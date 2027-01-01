@@ -24,6 +24,18 @@ Use http://127.0.0.1:58080 for the built frontend. API and database development 
 
 ## Backup and rollback
 
+For a repeatable lab restore check, leave sentinel6 idle and run `.\.venv\Scripts\python.exe -m infrastructure.restore_check` from the repository root. The drill reads only the sentinel6 PostgreSQL container. It keeps the custom-format archive in memory and restores it in one transaction into a uniquely named, network-disabled container with tmpfs storage. Only the temporary container is stopped on exit. A concurrent write can cause a mismatch, so rerun against an idle lab if necessary.
+
+The latest release drill restored 228,558 archive bytes. Row counts and sorted SHA-256 fingerprints of every complete row matched across one Alembic revision, 50 users, 46 token records, 72 experiments, 1,323 cases and 1,595 events. This verifies logical data restoration at lab scale. It does not establish recovery time, off-host durability or a production cutover procedure.
+
+## Public deployment prerequisites
+
+Keep this deployment on loopback. Before exposing any service, terminate HTTPS with managed certificate renewal, redirect HTTP, enable HSTS after validating TLS and define a trusted proxy boundary. Block direct external access to the API, PostgreSQL, Redis, Grafana and Prometheus. Replace local environment files with managed, access-controlled and rotated secrets. Disable open registration and provision accounts through a controlled process. Use separate least-privilege application and migration roles. Protect backup archives, restrict retention and test restores from independent storage.
+
+The current API counts the direct peer, so proxied users share an authentication bucket. Counters reset on restart and scale independently per process. Establish shared atomic limits before adding replicas. Existing database admission locks protect each owner but do not bound aggregate demand across owners. Validate the two-CPU, 512 MiB API and single-worker limits with an agreed workload, monitor queue age and saturation, and set retention, alerting and recovery objectives. Keep the full monitoring gate in force.
+
+## Manual archive and rollback
+
 Stop submissions, drain active work and back up the database before changing releases. Use restricted encrypted storage outside the checkout. Dumps include hashes and private operational records. Never attach them to reports. In a shell targeting the intended Compose project, with COMPOSE_ENV_FILES=.env.backend and COMPOSE_PROFILES=app, use these commands. Choose a fresh backup filename and a new unused restore database. Validate the archive and check row counts, migration version and ownership before switching any clients.
 
 ```powershell
