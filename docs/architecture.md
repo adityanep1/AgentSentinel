@@ -1,5 +1,11 @@
 # Architecture
 
+## Implemented through P1-03
+
+The CLI supplies trusted actor, exact tool names and message IDs. Each run takes a private immutable mailbox snapshot. The static registry binds email.read and email.search to strict schemas. Search returns scoped IDs only. The executor records allowed dispatches before invocation. The provider receives run-local results and never receives a workspace. Final state contains the outcome, attempt records and usage. Treat provider answers as untrusted content.
+
+Each provider attempt consumes one step. Only TemporaryFailure before output can retry. An async timeout bounds cooperative waits, while monotonic checks surround synchronous in-memory operations. Identical repeated proposals terminate the run. Scripted responses cost one synthetic token by default. Full gateway decisions, persistent traces, sending and evaluation are deferred. The sections below describe the target architecture.
+
 [Requirements](REQUIREMENTS.md) R1–R4 run in a single Python process. Later workers reuse the same run contract. Core modules have no dependencies on HTTP routes, database sessions, Redis or UI state.
 
 ## Ownership

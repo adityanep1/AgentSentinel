@@ -2,14 +2,14 @@
 
 AgentSentinel will test whether a custom AI agent completes authorized tasks while respecting tool permissions in a synthetic workspace. The first release will run sequentially from a Python CLI and produce JSON evidence for each decision.
 
-**Status — Phase 0, ready for review.** The repository contains placeholders. There is no runnable CLI, test suite, API or dashboard yet. No benchmark results exist.
+**Status — Offline runtime available through P1-03.** The CLI reads one synthetic message with a scripted provider and prints JSON. There is no live model, API, dashboard or benchmark yet.
 
 ## Start here
 
 - Read the [primary specification](docs/PROJECT_SPECIFICATION.md) and [engineering instructions](AGENTS.md).
 - Review the [inventory and requirements](docs/REQUIREMENTS.md), [module boundaries](docs/architecture.md) and [milestones](docs/DEVELOPMENT_ROADMAP.md).
 - Check the [threat model](docs/threat_model.md), [operating rules](docs/SECURITY.md) and [test plan](docs/TESTING_STRATEGY.md).
-- After approval, start with P1-01 in the [ordered backlog](docs/TASKS.md).
+- See the [ordered backlog](docs/TASKS.md) for remaining approval gates.
 
 ## Local preflight
 
@@ -22,4 +22,14 @@ py -0p
 git status -sb
 ```
 
-The proposed baseline is the existing Python 3.12 environment. Dependency installation requires approval. The offline test path will use scripted responses. An approved model connection will be needed for the live acceptance run. Keep generated reports and traces local.
+## Offline demonstration
+
+Use the existing Windows Python 3.12 environment. The first command is for approved setup only. The pinned subset excludes the optional packages in requirements.txt.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-offline.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe main.py
+```
+
+Expect an allowed email.read followed by completion. The CLI reports status without printing message content. Scripted token counts are synthetic. No credentials or model services are needed.

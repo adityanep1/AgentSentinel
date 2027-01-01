@@ -4,7 +4,7 @@
 
 ## Phase 0 inventory
 
-Recursive inspection on 2027-01-01 covered project files excluding Git internals and installed packages. Git 2.50.1.windows.1 reports master with no commits and untracked files. Empty directories will disappear from a checkout until populated.
+Recursive inspection on 2027-01-01 covered project files excluding Git internals and installed packages. Git 2.50.1.windows.1 initially reported an unborn master branch. During review the repository changed to main tracking origin/main with initial commit d304ec8. Empty directories will disappear from a checkout until populated.
 
 | Area | Found before documentation work | Gap |
 | --- | --- | --- |
@@ -16,6 +16,8 @@ Recursive inspection on 2027-01-01 covered project files excluding Git internals
 | docs and README | Empty architecture, threat model, benchmark report, README and local spec | Primary spec restored byte-for-byte from the open Downloads copy. Keep benchmark report empty until measurements exist |
 
 ## Environment and dependencies
+
+P1-03 update: Windows Python 3.12 uses [the offline pins](../requirements-offline.txt) for Pydantic 2.12.5, pytest 9.0.2 and their dependencies. R2 currently permits search and read only. Sending requires separate authorization. The following inventory describes Phase 0.
 
 Host launcher lists Python 3.11, 3.12 and default 3.14.0. The project interpreter runs 3.12.0 on the host and contains only pip 26.3.1. Sandbox access to its base interpreter failed. Node v22.18.0 and npm 10.9.3 respond. Docker 29.7.2 and Compose v5.4.0 respond on host, but the Desktop Linux engine pipe is unavailable. Ollama was absent from PATH.
 
