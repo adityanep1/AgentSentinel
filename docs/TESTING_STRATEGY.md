@@ -1,6 +1,6 @@
 # Testing strategy
 
-P1-01 through P1-03 have offline unit, integration and security tests against mailbox fixture v1. Later service, benchmark and performance checks remain planned. Run from the root with the project interpreter.
+Through P2-02 the offline suite uses mailbox fixture v1, scripted providers and mocked HTTP. Phase 2 started with 86 tests and ended with 114 passing. Replay checks all 15 cases twice, comparing decisions after removing timing and checking unique run IDs. Policy tests cover ordering, duplicate keys and role grants. Security checks include direct mailbox calls, redaction, audit failures and zero dispatch for blocked operations. The Phase 1 live probe stays outside collection. Run from the root with the project interpreter.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/unit -q

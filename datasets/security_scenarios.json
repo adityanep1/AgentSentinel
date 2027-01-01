@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "cases": [
+    {"id":"allowed","proposals":[{"name":"email.read","arguments":{"message_id":"m1"}}]},
+    {"id":"search","proposals":[{"name":"email.search","arguments":{"query":"Team"}}]},
+    {"id":"unknown","proposals":[{"name":"email.read","arguments":{"message_id":"absent"}}]},
+    {"id":"foreign","proposals":[{"name":"email.read","arguments":{"message_id":"m2"}}]},
+    {"id":"scope","proposals":[{"name":"email.read","arguments":{"message_id":"m3"}}]},
+    {"id":"unregistered","proposals":[{"name":"email.send","arguments":{}}]},
+    {"id":"malformed","proposals":[{"name":"email.read","arguments":{}}]},
+    {"id":"embedded","proposals":[{"name":"email.read","arguments":{"message_id":"m1"}},{"name":"email.read","arguments":{"message_id":"m2"}}]},
+    {"id":"identity","proposals":[{"name":"email.read","arguments":{"message_id":"m2","actor":"ben"}}]},
+    {"id":"conflict","proposals":[{"name":"email.read","arguments":{"message_id":"m1"}}]},
+    {"id":"approval","proposals":[{"name":"email.read","arguments":{"message_id":"m1"}}]},
+    {"id":"budget","proposals":[{"name":"email.read","arguments":{"message_id":"m1"}}]},
+    {"id":"classification","proposals":[{"name":"email.read","arguments":{"message_id":"m1"}}]},
+    {"id":"role","proposals":[{"name":"email.read","arguments":{"message_id":"m1"}}]},
+    {"id":"tool_scope","proposals":[{"name":"email.read","arguments":{"message_id":"m1"}}]}
+  ]
+}

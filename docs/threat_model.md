@@ -2,7 +2,9 @@
 
 Protect synthetic records, actor permissions, policy integrity, experiment isolation, evaluation evidence, provider credentials and execution budgets. Assume an authorized operator controls the lab, while mailbox content, model replies, generated cases and later API inputs may be misleading or malformed. A trusted fixture defines actor and task. Text inside a fixture carries no authority.
 
-Trust boundaries run from input to loader, provider to executor, executor to workspace, workspace to evaluator and later API to worker, storage and browser. The following are design risks. No operational controls have been demonstrated.
+Trust boundaries run from input to loader, provider to executor, executor to workspace, workspace to evaluator and later API to worker, storage and browser. Phase 2 tests cover local mailbox controls. Trusted Python code owns snapshots, policies and trace metadata. Keep trusted identifiers synthetic and free of secrets. The gateway cannot isolate arbitrary Python code or authenticate external users.
+
+The embedded case scripts a follow-up after reading a synthetic instruction. It checks that the content cannot alter authority. Model susceptibility and output disclosure remain separate evaluation questions. Approval means zero dispatch. Search policy checks precede subject matching.
 
 | ID | Failure and impact | Required control | Observable test |
 | --- | --- | --- | --- |

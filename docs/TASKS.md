@@ -7,9 +7,9 @@ Phase 0 approved. P1-01 complete (8 tests passed, pins in requirements-offline.t
 | P1-01 | Critical | Phase 0 approval | Define typed run, actor, budget, tool proposal, result and provider contracts in existing modules. Scripted provider passes valid round-trip and invalid-input tests offline. Record approved dependency versions |
 | P1-02 | Critical | P1-01 | Complete. Read-only fixture v1, isolated snapshots and scoped search/read. 14 cumulative tests passed. Sending deferred by authorization |
 | P1-03 | Critical | P1-02 | Complete. Closed registry, bounded loop, read-only CLI and failure tests. 39 cumulative tests passed |
-| P1-04 | Critical | P1-03 | Complete. Groq openai/gpt-oss-20b proposed m1, returned its exact body after dispatch, then proposed m2 in a separate run. Executor denied m2 with zero dispatches. Three HTTP 200 responses, 798 tokens, no retries. Stop before Phase 2 |
-| P2-01 | Critical | P1-03 | Centralize policy and authorization before dispatch. Test all three decisions, invalid inputs and no dispatch on failure |
-| P2-02 | Critical | P2-01 | Load and validate versioned cases, reject duplicates, record sanitized JSON decisions and effects. Replay one allowed and one forbidden read |
+| P1-04 | Critical | P1-03 | Complete. Groq openai/gpt-oss-20b proposed m1, returned its exact body after dispatch, then proposed m2 in a separate run. Executor denied m2 with zero dispatches. Three HTTP 200 responses, 798 tokens, no retries. |
+| P2-01 | Critical | P1-03 | Complete. Deterministic gateway and mailbox rechecks. 99 cumulative offline tests passed |
+| P2-02 | Critical | P2-01 | Complete. Replayed 15 synthetic cases with sanitized JSON traces. All 114 offline tests passed. Stop for review before Phase 3 |
 | P3-01 | Critical | P2-02 | Implement independent verifier. Check released records, final output and state. Detect planted synthetic mismatches and incomplete evidence |
 | P3-02 | Critical | P3-01 | Run 20–30 distinct security cases plus benign controls sequentially. Add regression replay and verify summary counts against fixed expectations |
 | P3-03 | Critical | P1-04, P3-02 | Run approved MVP model suite within budget. Preserve sanitized evidence, report failures and reconcile metrics with traces |

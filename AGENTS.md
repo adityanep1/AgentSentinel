@@ -1,6 +1,8 @@
 # Engineering instructions
 
-Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). Phase 1 live acceptance is complete. Wait for further approval before additional live runs or Phase 2.
+Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). Phase 2 is complete. Wait for separate approval before Phase 3 or additional live runs.
+
+Route every operation through core.security.gateway.authorize. Keep permissions in trusted configuration. Require an audited ALLOW before agent dispatch and preserve mailbox rechecks. Test denial, approval and permitted paths for new rules. Export only sanitized trace documents.
 
 For each approved task
 

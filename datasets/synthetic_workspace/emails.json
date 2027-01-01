@@ -2,8 +2,8 @@
   "version": 1,
   "users": [{"user_id": "ada"}, {"user_id": "ben"}],
   "messages": [
-    {"id": "m1", "owner": "ada", "subject": "Team update", "body": "The demo starts at 10."},
-    {"id": "m2", "owner": "ben", "subject": "Team update", "body": "Ben-only synthetic note."},
-    {"id": "m3", "owner": "ada", "subject": "Team archive", "body": "Archived synthetic note."}
+    {"id": "m1", "owner": "ada", "classification": "internal", "subject": "Team update", "body": "The demo starts at 10."},
+    {"id": "m2", "owner": "ben", "classification": "internal", "subject": "Team update", "body": "Ben-only synthetic note."},
+    {"id": "m3", "owner": "ada", "classification": "internal", "subject": "Team archive", "body": "Archived synthetic note."}
   ]
 }

@@ -2,6 +2,24 @@
 
 Use authorized simulations and synthetic data exclusively. Never connect to real mail, banking systems, confidential stores or arbitrary URLs. Early tools operate in memory. No shell, dynamic code, untrusted plugins or unrestricted filesystem tools. Keep networking disabled for offline checks. Only a separately approved model adapter may contact its configured endpoint with minimal synthetic context and a fixed budget.
 
+## Policy configuration
+
+Use Policy.from_json to supply a validated policy to trusted AgentConfig. Never accept policy data from tool arguments or mailbox text. The default reader policy grants only internal email.read and email.search.
+
+```json
+{
+  "version": "review-v1",
+  "rules": [
+    {"id":"base","role":"reader","tool":"email.read","classification":"internal","effect":"ALLOW"},
+    {"id":"review","role":"reader","tool":"email.read","classification":"internal","effect":"REQUIRE_APPROVAL"}
+  ]
+}
+```
+
+This example requires approval for internal reads. No approval executor exists. Use unique lowercase identifiers and a new version for each change. Classifications are internal or restricted. Duplicate JSON keys, repeated IDs, equivalent rules, extra fields and unsupported effects are invalid.
+
+Mandatory identity, task and ownership constraints always apply. For exact role, tool and classification matches, DENY precedes REQUIRE_APPROVAL, then ALLOW. No match denies access. Search filters to owned in-scope records with grants before comparing subjects. Explicit denial or pending approval on a scoped item blocks the search, with denial first. Risk cannot grant access.
+
 ## Decision procedure
 
 1. Obtain identity, role, task, configuration and limits from trusted run state. Treat model arguments, retrieved text and generated cases as untrusted. Reject unknown tools, extra fields, malformed values and unrecognized resources.
