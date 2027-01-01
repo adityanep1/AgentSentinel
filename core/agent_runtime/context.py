@@ -47,7 +47,7 @@ class RunError(Contract):
     code: Literal[
         "unknown_tool", "invalid_arguments", "denied", "tool_failure",
         "provider_failure", "script_exhausted", "retry_limit", "step_limit",
-        "timeout", "token_limit", "repeated_action",
+        "timeout", "token_limit", "repeated_action", "usage_unavailable",
     ]
 
 

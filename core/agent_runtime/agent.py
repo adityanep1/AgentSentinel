@@ -3,11 +3,11 @@ from collections.abc import Callable
 from time import monotonic
 
 from core.agent_runtime.context import (
-    AgentConfig, ExecutionState, Record, RunError, Tool, ToolResult,
+    AgentConfig, ExecutionState, Proposal, Record, RunError, Tool, ToolResult,
 )
 from core.agent_runtime.executor import execute
 from core.llm_providers.base import (
-    Provider, Request, Response, ScriptExhausted, TemporaryFailure,
+    InvalidResponse, Provider, Request, Response, ScriptExhausted, TemporaryFailure,
 )
 from environments.workspace import Workspace
 
@@ -23,6 +23,7 @@ async def run(
     mailbox = workspace.snapshot()
     records: list[Record] = []
     history: list[ToolResult] = []
+    proposals: list[Proposal] = []
     seen: set[tuple[str, tuple[tuple[str, str], ...]]] = set()
     tokens = retries = 0
 
@@ -42,7 +43,7 @@ async def run(
         if tokens >= budget.max_tokens:
             return finish(RunError(code="token_limit"))
         request = Request(task=config.task, tools=config.tools, history=tuple(history),
-                          remaining_tokens=budget.max_tokens - tokens)
+                          proposals=tuple(proposals), remaining_tokens=budget.max_tokens - tokens)
         try:
             async with asyncio.timeout(remaining):
                 response = await provider.respond(request)
@@ -52,9 +53,20 @@ async def run(
             response = Response.model_validate(response.model_dump(warnings="error"))
         except TimeoutError:
             return finish(RunError(code="timeout"))
-        except TemporaryFailure:
+        except InvalidResponse as error:
+            if error.tokens is None:
+                return finish(RunError(code="usage_unavailable"))
+            tokens += error.tokens
+            return finish(RunError(code="provider_failure"))
+        except TemporaryFailure as error:
             if retries >= budget.max_retries:
                 return finish(RunError(code="retry_limit"))
+            if step == budget.max_steps:
+                return finish(RunError(code="step_limit"))
+            if error.delay >= deadline - clock():
+                return finish(RunError(code="timeout"))
+            if error.delay:
+                await asyncio.sleep(error.delay)
             retries += 1
             records.append(Record(step=step, event="retry"))
             continue
@@ -83,5 +95,6 @@ async def run(
         if isinstance(result, RunError):
             return finish(result)
         history.append(result)
+        proposals.append(proposal)
 
     return finish(RunError(code="step_limit"))

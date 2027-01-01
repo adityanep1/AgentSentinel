@@ -1,6 +1,6 @@
 # Engineering instructions
 
-Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). Authorization covers P1-01 through P1-03 only. Wait for further approval before live integration or Phase 2.
+Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). Phase 1 live acceptance is complete. Wait for further approval before additional live runs or Phase 2.
 
 For each approved task
 

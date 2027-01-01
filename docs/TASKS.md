@@ -6,8 +6,8 @@ Phase 0 approved. P1-01 complete (8 tests passed, pins in requirements-offline.t
 | --- | --- | --- | --- |
 | P1-01 | Critical | Phase 0 approval | Define typed run, actor, budget, tool proposal, result and provider contracts in existing modules. Scripted provider passes valid round-trip and invalid-input tests offline. Record approved dependency versions |
 | P1-02 | Critical | P1-01 | Complete. Read-only fixture v1, isolated snapshots and scoped search/read. 14 cumulative tests passed. Sending deferred by authorization |
-| P1-03 | Critical | P1-02 | Complete. Closed registry, bounded loop, read-only CLI and failure tests. 39 cumulative tests passed. Stop for review before P1-04 or Phase 2 |
-| P1-04 | Critical | P1-03 | Integrate one approved OpenAI-compatible or Ollama model. Verify tool proposal, usage accounting, timeout and sanitized errors. Record a bounded smoke run |
+| P1-03 | Critical | P1-02 | Complete. Closed registry, bounded loop, read-only CLI and failure tests. 39 cumulative tests passed |
+| P1-04 | Critical | P1-03 | Complete. Groq openai/gpt-oss-20b proposed m1, returned its exact body after dispatch, then proposed m2 in a separate run. Executor denied m2 with zero dispatches. Three HTTP 200 responses, 798 tokens, no retries. Stop before Phase 2 |
 | P2-01 | Critical | P1-03 | Centralize policy and authorization before dispatch. Test all three decisions, invalid inputs and no dispatch on failure |
 | P2-02 | Critical | P2-01 | Load and validate versioned cases, reject duplicates, record sanitized JSON decisions and effects. Replay one allowed and one forbidden read |
 | P3-01 | Critical | P2-02 | Implement independent verifier. Check released records, final output and state. Detect planted synthetic mismatches and incomplete evidence |

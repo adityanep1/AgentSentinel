@@ -1,5 +1,17 @@
 # Architecture
 
+## P1-04 provider boundary
+
+The standalone live_smoke.py probe restricts the destination and model, counts before HTTP dispatch, disables retries and caps each completion at 192 tokens. Each case uses at most two steps. Subsequent calls require matching Groq free-plan quota headers (100 requests per day and 8,000 tokens per minute at acceptance). A changed quota stops the probe for review. The probe compares model-proposed IDs, dispatch counts, exact allowed output and denial status without printing raw content. The live run reconciled 262 + 269 tokens for m1 and 267 for m2.
+
+Settings read only the project-root .env via python-dotenv 1.2.1 without interpolation. Process variables take precedence per field. No credentials are exported to the process environment. Live acceptance requires an explicitly configured free-tier model with function calling and at most six HTTP requests including retries.
+
+The CLI defaults to scripted execution. Explicit OpenAI selection loads process settings and uses one non-streaming HTTPS Chat Completions request per attempt. Redirects and environment proxies are disabled. HTTPX transport injection keeps tests offline. The adapter maps email_read and email_search to internal names from the run allowlist and reconstructs paired assistant/tool turns using local IDs. Actor, resource grants and budgets stay in trusted runtime state.
+
+Accept one final text or one function proposal per turn. Reject duplicate JSON keys, ambiguous calls and invalid arguments. The executor rechecks schema and resource access. Count total_tokens or the sum of prompt and completion usage. Missing or inconsistent usage stops dispatch. The output cap cannot guarantee a hard billing ceiling because prompt usage is reported after the request.
+
+The runtime owns the only retry counter. Connection failures and HTTP 429, 502, 503 and 504 may retry within step and time limits. Numeric Retry-After seconds are honored. Unsupported delay formats fail closed. Timeouts are terminal. Errors omit response bodies and credentials.
+
 ## Implemented through P1-03
 
 The CLI supplies trusted actor, exact tool names and message IDs. Each run takes a private immutable mailbox snapshot. The static registry binds email.read and email.search to strict schemas. Search returns scoped IDs only. The executor records allowed dispatches before invocation. The provider receives run-local results and never receives a workspace. Final state contains the outcome, attempt records and usage. Treat provider answers as untrusted content.
