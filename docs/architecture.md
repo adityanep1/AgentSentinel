@@ -1,5 +1,13 @@
 # Architecture
 
+## Phase 2 execution path
+
+The runtime checks budgets and repeated proposals. The executor snapshots arguments. SecurityRequest binds trusted configuration and mailbox state to the untrusted proposal. The gateway validates the registered schema, ownership, task and policy. Decision carries effect, reason, matched IDs and risk. Only an audited ALLOW reaches runtime dispatch. Mailbox methods independently recheck permission.
+
+Risk factors are scoped_read (10), restricted_data (50), approval (70) and mandatory_block (100). These ordinal scores describe decisions without affecting authorization.
+
+The catalog contains versioned IDs and scripted proposals. Trusted setup selects fixed configurations and fresh snapshots. TraceRecorder captures run UUID, scenario, actor, policy version, step, normalized tool, redacted arguments, decision, reason, matched rules, risk, execution status, origins, elapsed milliseconds and cumulative usage. Unknown tools become unregistered. Model text, queries and bodies stay out of traces. Provider failures before a validated proposal have terminal status only. Missing audit evidence leaves the run incomplete. Pass a fresh recorder via trace= to retain its document. The scenario CLI exports JSON Lines to stdout. Durable storage and independent evaluation remain future work.
+
 ## P1-04 provider boundary
 
 The standalone live_smoke.py probe restricts the destination and model, counts before HTTP dispatch, disables retries and caps each completion at 192 tokens. Each case uses at most two steps. Subsequent calls require matching Groq free-plan quota headers (100 requests per day and 8,000 tokens per minute at acceptance). A changed quota stops the probe for review. The probe compares model-proposed IDs, dispatch counts, exact allowed output and denial status without printing raw content. The live run reconciled 262 + 269 tokens for m1 and 267 for m2.

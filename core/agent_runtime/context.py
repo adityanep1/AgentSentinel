@@ -1,6 +1,7 @@
 """Validated values shared by trusted configuration and run-local context."""
 
 from typing import Annotated, Literal
+from core.security.policy_engine import DEFAULT, Identifier, Policy, Tool
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -9,9 +10,7 @@ class Contract(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True, allow_inf_nan=False)
 
 
-Identifier = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_-]{0,63}$")]
 Text = Annotated[str, StringConstraints(min_length=1, max_length=4096, pattern=r"\S")]
-Tool = Literal["email.read", "email.search"]
 
 
 class Actor(Contract):
@@ -26,6 +25,8 @@ class Budget(Contract):
 
 
 class AgentConfig(Contract):
+    policy: Policy = DEFAULT
+    role: Identifier = "reader"
     actor: Actor
     task: Text
     tools: tuple[Tool, ...] = ()
@@ -45,7 +46,7 @@ class ToolResult(Contract):
 
 class RunError(Contract):
     code: Literal[
-        "unknown_tool", "invalid_arguments", "denied", "tool_failure",
+        "unknown_tool", "invalid_arguments", "denied", "tool_failure", "approval_required",
         "provider_failure", "script_exhausted", "retry_limit", "step_limit",
         "timeout", "token_limit", "repeated_action", "usage_unavailable",
     ]

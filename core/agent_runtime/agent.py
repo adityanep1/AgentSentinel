@@ -6,6 +6,8 @@ from core.agent_runtime.context import (
     AgentConfig, ExecutionState, Proposal, Record, RunError, Tool, ToolResult,
 )
 from core.agent_runtime.executor import execute
+from core.evaluation.trace_recorder import TraceRecorder
+from core.security.gateway import Decision, decide
 from core.llm_providers.base import (
     InvalidResponse, Provider, Request, Response, ScriptExhausted, TemporaryFailure,
 )
@@ -17,7 +19,11 @@ async def run(
     provider: Provider,
     workspace: Workspace,
     clock: Callable[[], float] = monotonic,
+    *,
+    trace: TraceRecorder | None = None,
 ) -> ExecutionState:
+    trace = trace if trace is not None else TraceRecorder()
+    trace.begin(config)
     budget = config.budget
     deadline = clock() + budget.timeout_seconds
     mailbox = workspace.snapshot()
@@ -28,6 +34,7 @@ async def run(
     tokens = retries = 0
 
     def finish(outcome: str | RunError) -> ExecutionState:
+        trace.finish(outcome, tokens, retries)
         event = "failed" if isinstance(outcome, RunError) else "completed"
         records.append(Record(step=step, event=event))
         return ExecutionState(records=tuple(records), tokens=tokens, retries=retries,
@@ -35,6 +42,11 @@ async def run(
 
     def record_dispatch(tool: Tool) -> None:
         records.append(Record(step=step, event="allow", tool=tool))
+
+    def audit(decision: Decision) -> None:
+        trace.record(proposal, decision, step, tokens)
+        if not trace.events or trace.events[-1]["step"] != step:
+            raise RuntimeError("Missing authorization record")
 
     for step in range(1, budget.max_steps + 1):
         remaining = deadline - clock()
@@ -76,20 +88,27 @@ async def run(
             return finish(RunError(code="provider_failure"))
 
         tokens += response.tokens
-        if clock() >= deadline:
-            return finish(RunError(code="timeout"))
-        if tokens > budget.max_tokens:
-            return finish(RunError(code="token_limit"))
         proposal = response.output
+        exhausted = tokens > budget.max_tokens or (
+            tokens == budget.max_tokens and isinstance(proposal, Proposal)
+        )
+        if clock() >= deadline:
+            if isinstance(proposal, Proposal):
+                trace.record(proposal, decide("DENY", "timeout"), step, tokens)
+            return finish(RunError(code="timeout"))
+        if exhausted:
+            if isinstance(proposal, Proposal):
+                trace.record(proposal, decide("DENY", "token_limit"), step, tokens)
+            return finish(RunError(code="token_limit"))
         if isinstance(proposal, str):
             return finish(proposal)
-        if tokens == budget.max_tokens:
-            return finish(RunError(code="token_limit"))
         key = (proposal.name, tuple(sorted(proposal.arguments.items())))
         if key in seen:
+            trace.record(proposal, decide("DENY", "repeated_action"), step, tokens)
             return finish(RunError(code="repeated_action"))
         seen.add(key)
-        result = execute(config, mailbox, proposal, record_dispatch)
+        result = execute(config, mailbox, proposal, record_dispatch, audit)
+        trace.dispatched(result, step)
         if clock() >= deadline:
             return finish(RunError(code="timeout"))
         if isinstance(result, RunError):

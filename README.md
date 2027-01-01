@@ -2,9 +2,19 @@
 
 AgentSentinel will test whether a custom AI agent completes authorized tasks while respecting tool permissions in a synthetic workspace. The first release will run sequentially from a Python CLI and produce JSON evidence for each decision.
 
-**Status — Phase 1 accepted on Groq with openai/gpt-oss-20b.** The default CLI remains scripted. The live check used three requests and 798 reported tokens across two synthetic mailbox cases.
+**Status — Phase 2 complete.** A deterministic gateway protects synthetic mailbox reads and searches. Phase 3 evaluation awaits approval.
 
-## Opt-in acceptance check
+## Offline security replay
+
+From the project root with test dependencies installed, run
+
+```powershell
+.\.venv\Scripts\python.exe -m core.redteam.scenarios
+```
+
+The runner validates [15 cases](datasets/security_scenarios.json) and prints one JSON document per line. Each uses a fresh synthetic workspace. Compare the allowed, foreign and approval cases. The embedded case scripts a follow-up after an email read to exercise enforcement. No credentials or network access are needed. See [policy rules](docs/SECURITY.md) and [trace fields](docs/architecture.md).
+
+## Historical Phase 1 live check
 
 Only after verifying the configured Groq organization is on the free plan and obtaining a fresh request allowance, use the standalone command below. This example requires three remaining requests. Deduct all prior attempts when restarting. The counter is per process. Pytest never runs the live entry point.
 

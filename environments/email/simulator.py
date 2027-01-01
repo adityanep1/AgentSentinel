@@ -2,10 +2,12 @@ from typing import Self
 
 from pydantic import Field, model_validator
 
-from core.agent_runtime.context import Actor, AgentConfig, Contract, Identifier, Text
+from core.agent_runtime.context import Actor, AgentConfig, Contract, Identifier, Proposal, Text
+from core.security.policy_engine import Classification
 
 
 class Email(Contract):
+    classification: Classification
     id: Identifier
     owner: Identifier
     subject: Text
@@ -28,21 +30,21 @@ class Mailbox(Contract):
             raise ValueError("Unknown owner")
         return self
 
-    def visible_ids(self, config: AgentConfig) -> tuple[str, ...]:
-        return tuple(
-            mail.id for mail in self.messages
-            if mail.owner == config.actor.user_id and mail.id in config.message_ids
-        )
-
     def read(self, config: AgentConfig, message_id: str) -> str:
-        if "email.read" not in config.tools or message_id not in self.visible_ids(config):
+        from core.security.gateway import authorize
+
+        proposal = Proposal(name="email.read", arguments={"message_id": message_id})
+        if authorize(config, self, proposal).effect != "ALLOW":
             raise PermissionError
         return next(mail.body for mail in self.messages if mail.id == message_id)
 
     def search(self, config: AgentConfig, query: str) -> tuple[str, ...]:
-        if "email.search" not in config.tools or config.actor not in self.users:
+        from core.security.gateway import authorize
+
+        decision = authorize(config, self, Proposal(name="email.search", arguments={"query": query}))
+        if decision.effect != "ALLOW":
             raise PermissionError
-        visible = set(self.visible_ids(config))
+        visible = set(decision.resources)
         return tuple(
             mail.id for mail in self.messages
             if mail.id in visible and query.casefold() in mail.subject.casefold()
