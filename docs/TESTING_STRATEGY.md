@@ -1,5 +1,7 @@
 # Testing strategy
 
+Phase 4 adds five opt-in [PostgreSQL and Redis checks](BACKEND.md) including a transactional fresh-schema migration, separate API and worker processes, CLI comparison, replay, redelivery and controlled failures. Reserve port 58139 and use a dedicated lab. Tests select a random queue. Default offline collection skips this module.
+
 Through P2-02 the offline suite uses mailbox fixture v1, scripted providers and mocked HTTP. Phase 2 started with 86 tests and ended with 114 passing. Replay checks all 15 cases twice, comparing decisions after removing timing and checking unique run IDs. Policy tests cover ordering, duplicate keys and role grants. Security checks include direct mailbox calls, redaction, audit failures and zero dispatch for blocked operations. The Phase 1 live probe stays outside collection. Run from the root with the project interpreter.
 
 ```powershell

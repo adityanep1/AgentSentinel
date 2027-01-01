@@ -13,8 +13,8 @@ Phase 0 approved. P1-01 complete (8 tests passed, pins in requirements-offline.t
 | P3-01 | Critical | P2-02 | Complete. Transient observations, six verdicts and independent harm checks verified against misleading traces |
 | P3-02 | Critical | P3-01 | Complete. 20 security cases, four controls, two evidence diagnostics, paired policy comparison and JSON/CSV reports |
 | P3-03 | Critical | P3-02 | Offline acceptance complete. 134 tests passed. See [measured report](benchmark_report.md). Stop before Phase 4 or new live requests |
-| P4-01 | High | P3-03 | Implement PostgreSQL migrations and FastAPI resources. Verify persistence, validation and ownership across restarts |
-| P4-02 | High | P4-01 | Add Redis, Celery, SSE, cancellation and bounded retries. Test duplicate delivery, disconnect and resume across all section 4 routes |
+| P4-01 | High | P3-03 | Complete. PostgreSQL migration, FastAPI ownership, restart persistence and both CLI profiles verified |
+| P4-02 | High | P4-01 | Complete in the [local lab](BACKEND.md). Redis, Celery, cancellation, failure recovery, duplicate delivery and SSE resume tested. 139 tests passed. Stop before Phase 5 |
 | P5-01 | High | P4-02 | Connect configuration, history, overview and live trace pages. Verify loading, empty, denied and interrupted states |
 | P5-02 | High | P5-01 | Add findings, model and defense comparisons and benchmark export. Match displayed counts to a known API fixture |
 | P6-01 | High | P5-02 | Build isolated Compose services and GitHub Actions checks. Verify fresh startup, restricted networks and failing-test detection |

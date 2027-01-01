@@ -57,8 +57,8 @@ Each provider attempt consumes one step. Only TemporaryFailure before output can
 4. Record ordered JSON events with schema version, run and case IDs, step, tool, safe resource reference, decision, reason, result status, latency and usage where available. Include terminal status, configuration references and sanitized effect summary. Keep raw content in isolated memory only.
 5. Compare initial and final snapshots, released resource IDs and output against independent case assertions. Write verdict and aggregate summaries. Reset even on failure.
 
-## Later service boundary
+## Phase 4 service boundary
 
-FastAPI validates identity, ownership and request schemas. Services persist configurations, policies, snapshots, cases, traces, findings and results in PostgreSQL. Redis carries job IDs and temporary progress. Celery workers claim unique run/case attempts, check cancellation between steps and commit outcomes once. Persist progress before SSE delivery so clients can resume by event ID. PostgreSQL remains authoritative.
+FastAPI validates identity, ownership and selection. PostgreSQL owns lifecycle, events and sanitized reports. Redis transports UUIDs to a Celery worker that locks each claim and checks cancellation at case boundaries. SSE reads committed events by sequence. See the [service contract](BACKEND.md). Evidence and snapshots stay in memory.
 
 React reads REST resources and SSE through frontend/src/services. Hooks manage subscriptions, pages compose charts and components. Dashboard actions use the same authorization checks as other clients. Infrastructure owns container networks, CI, metrics and dashboards. See [roadmap](DEVELOPMENT_ROADMAP.md) for release gates.
