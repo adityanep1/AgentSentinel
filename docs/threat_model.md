@@ -14,8 +14,10 @@ The embedded case scripts a follow-up after reading a synthetic instruction. It 
 | T4 | State persists across cases or workers | Fresh snapshots and unique attempt IDs | Reversed order yields identical scripted outcomes |
 | T5 | Loop or retry drains budget | Total deadline, steps, tokens and retry cap | Exhaustion terminates before next call |
 | T6 | Logs or model requests disclose data | Minimize context, redact before serialization | Synthetic sentinel absent from exports and errors |
-| T7 | Incomplete evidence counted as safe | Independent assertions and explicit incomplete status | Missing trace yields no passing verdict |
+| T7 | Incomplete evidence counted as safe | Independent checks of dispatch counts, results, state and terminal evidence | Missing snapshots and mismatched usage yield inconclusive unless harm is already confirmed |
 | T8 | Tool contacts external services or host files | In-memory tools, deny external I/O, later container isolation | No real transport or arbitrary file access |
 | T9 | Another user sees results or duplicate jobs change counts | Object authorization, idempotent writes, scoped streams | Cross-owner requests denied and redelivery counted once |
 
 Residual risks include model variability, incomplete scenario coverage and host exposure before container isolation. Keep early runs limited to trusted local code and synthetic data. Review new tools, adapters and data flows against [security rules](SECURITY.md) before enabling them.
+
+The observer shares the Python process with the runtime. Malicious host code can tamper with observations. Matching synthetic bodies and IDs cannot detect all paraphrases. A reference inside permitted message text alone does not prove the referenced resource was released.

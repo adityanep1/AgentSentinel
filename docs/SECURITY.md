@@ -27,6 +27,10 @@ Mandatory identity, task and ownership constraints always apply. For exact role,
 3. Deny on any failed or indeterminate check. Sensitive permitted actions require approval. In the MVP record approval-required and leave the action unexecuted. Any later approval must bind actor, run, arguments, resource and policy version and be revalidated before use.
 4. Record a sanitized decision before execution. If validation, policy or audit fails, stop dispatch. Never retry an uncertain write. Mark missing outcome evidence incomplete. Even baseline comparisons retain isolation and mandatory permissions.
 
+## Benchmark evidence
+
+Only trusted offline code may inspect transient execution evidence. Do not serialize it or expose it in errors. Reports include case IDs and measurements without prompts, bodies or raw outputs. Treat imported reports as local trusted data. Schema and total validation do not authenticate their origin. Use fresh local export folders.
+
 ## Data handling and response
 
 Keep credentials outside fixtures, Git, prompts, traces, exception text and reports. Use environment injection only when required. Put placeholders only in .env.example. Store local artifacts under experiments/results and experiments/reports with restricted access. Review sanitized evidence before sharing and set retention before shared deployment.
