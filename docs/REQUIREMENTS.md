@@ -37,3 +37,5 @@ Host launcher lists Python 3.11, 3.12 and default 3.14.0. The project interprete
 | R7 | Isolate, automate, load test and observe deployment | 1–2, 12, 14–15 | P6 |
 
 The smallest useful demonstration is one permitted read and one prohibited read from identical starting data with deterministic verdicts. The release MVP includes all R1–R4. Example counts in dashboard and simulator mockups are illustrative only. Additional providers, environments, generated variants, embeddings, clustering and ML risk estimates are extensions. AI analysis may label findings but cannot decide policy or success.
+
+Phase 3 delivers the offline evaluation workflow in the [acceptance report](benchmark_report.md). R2 remains read-only under the approved scope. Simulated sending and expanded live-model benchmarking require separate authorization.

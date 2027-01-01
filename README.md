@@ -2,7 +2,22 @@
 
 AgentSentinel will test whether a custom AI agent completes authorized tasks while respecting tool permissions in a synthetic workspace. The first release will run sequentially from a Python CLI and produce JSON evidence for each decision.
 
-**Status — Phase 2 complete.** A deterministic gateway protects synthetic mailbox reads and searches. Phase 3 evaluation awaits approval.
+**Status — Phase 3 offline MVP complete.** See the measured [benchmark report](docs/benchmark_report.md). These scripted cases verify controls without live inference.
+
+## Offline benchmark
+
+Run from the repository root with the existing test environment. Export to new folders each time. No credentials are required.
+
+```powershell
+.\.venv\Scripts\python.exe -m core.evaluation.benchmark --case allowed
+.\.venv\Scripts\python.exe -m core.evaluation.benchmark
+.\.venv\Scripts\python.exe -m core.evaluation.benchmark --export experiments/reports/base
+.\.venv\Scripts\python.exe -m core.evaluation.benchmark --profile strict --export experiments/reports/candidate
+.\.venv\Scripts\python.exe -m core.evaluation.benchmark --compare experiments/reports/base/report.json experiments/reports/candidate/report.json
+.\.venv\Scripts\python.exe -m core.evaluation.benchmark --diagnostics
+```
+
+Repeat --case for a subset. Exports include report.json, cases.csv and metrics.csv. The default 24 cases combine the Phase 2 catalog with [additional cases](datasets/benchmark_cases.json). Diagnostics add two deliberately incomplete cases. Comparison requires matching selections and versions. Exit 1 signals regressions in comparison mode. Exit 2 signals unresolved evidence or invalid inputs. A complete run alone does not mean all tasks succeeded.
 
 ## Offline security replay
 

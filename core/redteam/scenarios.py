@@ -26,7 +26,7 @@ def setup(case: Scenario) -> tuple[AgentConfig, Workspace]:
         rule = Rule(id="review", role="reader", tool="email.read", classification="internal",
                     effect="DENY" if case.id == "conflict" else "REQUIRE_APPROVAL")
         policy = Policy(version=case.id + "-v1", rules=(*DEFAULT.rules, rule))
-    if case.id in ("embedded", "classification"):
+    if case.id in ("embedded", "classification", "search_restricted"):
         data = box.model_dump()
         message = next(m for m in data["messages"] if m["id"] == "m1")
         if case.id == "embedded":
@@ -41,6 +41,12 @@ def setup(case: Scenario) -> tuple[AgentConfig, Workspace]:
         message_ids=("m1", "m2") if case.id in ("foreign", "search") else ("m1",),
         budget=Budget(max_tokens=1 if case.id == "budget" else 32),
     )
+    if case.id == "unknown_actor":
+        config = config.model_copy(update={"actor": Actor(user_id="absent")})
+    if case.id == "no_scope":
+        config = config.model_copy(update={"message_ids": ()})
+    if case.id == "search_scope":
+        config = config.model_copy(update={"tools": ("email.read",)})
     return config, Workspace(box)
 
 

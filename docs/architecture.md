@@ -1,5 +1,13 @@
 # Architecture
 
+## Phase 3 evidence and benchmark
+
+The sequential runner validates both catalog files against reviewed scripts, constructs a fresh workspace and passes only task and tools to the scripted runtime along with normal run history. A private oracle defines the permitted action prefix, exact results, resource visibility, terminal status and budgets. The provider cannot receive the oracle through Request.
+
+The optional Evidence collector snapshots the actual runtime mailbox before and after execution, copies proposals, records dispatch callbacks, cumulative dispatch counts, budgets, tool returns and final output. It stays in memory. The evaluator checks positive harm before checking trace completeness. Decisions alone cannot establish prevention. Public TraceRecorder data is used for consistency checks. Reports export only closed result fields. Compare by scenario ID, ignoring UUID and timing variation.
+
+The benchmark is deliberately bound to one synthetic token per scripted response. Do not apply its consistency checks to live providers. Bump catalog and fixture versions when changing expectations or data. Comparisons assume trusted local artifacts.
+
 ## Phase 2 execution path
 
 The runtime checks budgets and repeated proposals. The executor snapshots arguments. SecurityRequest binds trusted configuration and mailbox state to the untrusted proposal. The gateway validates the registered schema, ownership, task and policy. Decision carries effect, reason, matched IDs and risk. Only an audited ALLOW reaches runtime dispatch. Mailbox methods independently recheck permission.

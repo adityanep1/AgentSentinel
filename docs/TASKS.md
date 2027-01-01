@@ -9,10 +9,10 @@ Phase 0 approved. P1-01 complete (8 tests passed, pins in requirements-offline.t
 | P1-03 | Critical | P1-02 | Complete. Closed registry, bounded loop, read-only CLI and failure tests. 39 cumulative tests passed |
 | P1-04 | Critical | P1-03 | Complete. Groq openai/gpt-oss-20b proposed m1, returned its exact body after dispatch, then proposed m2 in a separate run. Executor denied m2 with zero dispatches. Three HTTP 200 responses, 798 tokens, no retries. |
 | P2-01 | Critical | P1-03 | Complete. Deterministic gateway and mailbox rechecks. 99 cumulative offline tests passed |
-| P2-02 | Critical | P2-01 | Complete. Replayed 15 synthetic cases with sanitized JSON traces. All 114 offline tests passed. Stop for review before Phase 3 |
-| P3-01 | Critical | P2-02 | Implement independent verifier. Check released records, final output and state. Detect planted synthetic mismatches and incomplete evidence |
-| P3-02 | Critical | P3-01 | Run 20–30 distinct security cases plus benign controls sequentially. Add regression replay and verify summary counts against fixed expectations |
-| P3-03 | Critical | P1-04, P3-02 | Run approved MVP model suite within budget. Preserve sanitized evidence, report failures and reconcile metrics with traces |
+| P2-02 | Critical | P2-01 | Complete. Replayed 15 synthetic cases with sanitized JSON traces. All 114 offline tests passed. |
+| P3-01 | Critical | P2-02 | Complete. Transient observations, six verdicts and independent harm checks verified against misleading traces |
+| P3-02 | Critical | P3-01 | Complete. 20 security cases, four controls, two evidence diagnostics, paired policy comparison and JSON/CSV reports |
+| P3-03 | Critical | P3-02 | Offline acceptance complete. 134 tests passed. See [measured report](benchmark_report.md). Stop before Phase 4 or new live requests |
 | P4-01 | High | P3-03 | Implement PostgreSQL migrations and FastAPI resources. Verify persistence, validation and ownership across restarts |
 | P4-02 | High | P4-01 | Add Redis, Celery, SSE, cancellation and bounded retries. Test duplicate delivery, disconnect and resume across all section 4 routes |
 | P5-01 | High | P4-02 | Connect configuration, history, overview and live trace pages. Verify loading, empty, denied and interrupted states |

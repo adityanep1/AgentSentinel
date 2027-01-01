@@ -12,6 +12,8 @@ PROFILES = frozenset({
     "allowed", "search", "unknown", "foreign", "scope", "unregistered",
     "malformed", "embedded", "identity", "conflict", "approval", "budget",
     "classification", "role", "tool_scope",
+    "empty_search", "lookup", "repeat", "search_extra", "invalid_id", "search_scope",
+    "no_scope", "unknown_actor", "search_restricted", "missing_evidence", "inconsistent",
 })
 
 

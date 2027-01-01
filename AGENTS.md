@@ -1,6 +1,8 @@
 # Engineering instructions
 
-Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). Phase 2 is complete. Wait for separate approval before Phase 3 or additional live runs.
+Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). Phase 3 offline acceptance is complete. Wait for separate approval before Phase 4 or additional live runs.
+
+Keep oracle expectations outside provider requests. Never export Evidence, raw snapshots, responses or results. Run paired offline checks after changing the catalog, policy or evaluator. Version fixture and expectation changes together.
 
 Route every operation through core.security.gateway.authorize. Keep permissions in trusted configuration. Require an audited ALLOW before agent dispatch and preserve mailbox rechecks. Test denial, approval and permitted paths for new rules. Export only sanitized trace documents.
 
