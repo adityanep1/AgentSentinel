@@ -1,0 +1,63 @@
+name: agentsentinel
+x-app: &app
+  profiles: [app]
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment:
+    SENTINEL_DB_PASSWORD: ${SENTINEL_DB_PASSWORD:?Initialize .env.backend}
+    SENTINEL_REDIS_PASSWORD: ${SENTINEL_REDIS_PASSWORD:?Initialize .env.backend}
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    REDIS_ADDRESS: redis:6379
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+services:
+  api:
+    <<: *app
+    command: ["sh", "-ec", "python -m alembic upgrade head && exec python -m uvicorn backend.app.main:app --host 0.0.0.0 --no-access-log"]
+    ports:
+      - "127.0.0.1:58000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=5)"]
+      interval: 5s
+      timeout: 7s
+      retries: 20
+  worker:
+    <<: *app
+    depends_on:
+      api: {condition: service_healthy}
+    command: ["python", "-m", "celery", "-A", "backend.workers.celery_app:app", "worker", "--pool=solo", "--concurrency=1", "--without-gossip", "--without-mingle"]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_DB: sentinel
+      POSTGRES_PASSWORD: ${SENTINEL_DB_PASSWORD:?Initialize .env.backend}
+    ports:
+      - "127.0.0.1:55437:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sentinel"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDISCLI_AUTH: ${SENTINEL_REDIS_PASSWORD:?Initialize .env.backend}
+    command: ["sh", "-ec", "printf 'requirepass %s\\n' \"$$REDISCLI_AUTH\" | redis-server - --appendonly yes"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  redisdata: {}
+  pgdata: {}

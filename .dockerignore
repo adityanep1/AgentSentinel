@@ -1,0 +1,13 @@
+**
+!requirements-backend.txt
+!alembic.ini
+!backend/
+!backend/**
+!core/
+!core/**
+!environments/
+!environments/**
+!datasets/
+!datasets/**
+**/__pycache__/
+**/.env*

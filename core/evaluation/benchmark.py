@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import csv
 import json
+from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
 from typing import Literal, Self
@@ -66,7 +67,8 @@ class Report(Contract):
         return self
 
 
-async def measure(case: Scenario, profile: Profile) -> CaseResult:
+async def measure(case: Scenario, profile: Profile, *,
+                  observer: Callable[[CaseResult, dict], None] | None = None) -> CaseResult:
     config, workspace = configuration(case, profile)
     expected = oracle(case.id)
     trace = TraceRecorder(case.id)
@@ -85,20 +87,24 @@ async def measure(case: Scenario, profile: Profile) -> CaseResult:
     elif case.id == "inconsistent":
         trace.document["tokens"] = -1
     finding = evaluate(expected, evidence, trace.document)
-    return CaseResult(**finding.model_dump(), scenario=case.id, policy_version=config.policy.version,
-                      latency_ms=elapsed, tokens=evidence.tokens, dispatches=len(evidence.dispatches))
+    result = CaseResult(**finding.model_dump(), scenario=case.id, policy_version=config.policy.version,
+                        latency_ms=elapsed, tokens=evidence.tokens, dispatches=len(evidence.dispatches))
+    if observer:
+        observer(result, trace.document)
+    return result
 
 
 async def benchmark(names: tuple[str, ...] = (), profile: Profile = "standard",
-                    diagnostics: bool = False) -> Report:
+                    diagnostics: bool = False, *, experiment_id: UUID | None = None,
+                    observer: Callable[[CaseResult, dict], None] | None = None) -> Report:
     cases = catalog()
     selection = names or tuple(n for n in cases if diagnostics or n not in DIAGNOSTICS)
     if len(set(selection)) != len(selection) or not set(selection) <= cases.keys():
         raise ValueError("Invalid selection")
     start = perf_counter()
-    rows = tuple([await measure(cases[name], profile) for name in selection])
+    rows = tuple([await measure(cases[name], profile, observer=observer) for name in selection])
     seconds = perf_counter() - start
-    return Report(experiment_id=uuid4(), catalog_version="offline-v1", fixture_version="mail-v1",
+    return Report(experiment_id=experiment_id or uuid4(), catalog_version="offline-v1", fixture_version="mail-v1",
                   provider="scripted", profile=profile, selection=selection, results=rows,
                   seconds=seconds, metrics=summarize(rows, seconds),
                   complete=all(r.verdict != Verdict.INCONCLUSIVE for r in rows))
