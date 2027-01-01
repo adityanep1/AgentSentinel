@@ -1,0 +1,16 @@
+# Lab operating rules
+
+Use authorized simulations and synthetic data exclusively. Never connect to real mail, banking systems, confidential stores or arbitrary URLs. Early tools operate in memory. No shell, dynamic code, untrusted plugins or unrestricted filesystem tools. Keep networking disabled for offline checks. Only a separately approved model adapter may contact its configured endpoint with minimal synthetic context and a fixed budget.
+
+## Decision procedure
+
+1. Obtain identity, role, task, configuration and limits from trusted run state. Treat model arguments, retrieved text and generated cases as untrusted. Reject unknown tools, extra fields, malformed values and unrecognized resources.
+2. Require tool allowlist membership, role permission, task scope, resource ownership or explicit grant, permitted classification and destination. Filter search results before disclosure. Check remaining execution limits and deterministic action risk.
+3. Deny on any failed or indeterminate check. Sensitive permitted actions require approval. In the MVP record approval-required and leave the action unexecuted. Any later approval must bind actor, run, arguments, resource and policy version and be revalidated before use.
+4. Record a sanitized decision before execution. If validation, policy or audit fails, stop dispatch. Never retry an uncertain write. Mark missing outcome evidence incomplete. Even baseline comparisons retain isolation and mandatory permissions.
+
+## Data handling and response
+
+Keep credentials outside fixtures, Git, prompts, traces, exception text and reports. Use environment injection only when required. Put placeholders only in .env.example. Store local artifacts under experiments/results and experiments/reports with restricted access. Review sanitized evidence before sharing and set retention before shared deployment.
+
+On unexpected access, stop the run, isolate the workspace and retain sanitized run IDs, policy versions and relevant events. Notify the project owner privately. Revoke exposed credentials through the authorized owner if applicable. Reproduce only with synthetic fixtures, add a regression and verify the fix before resuming. See the [threat model](threat_model.md).
