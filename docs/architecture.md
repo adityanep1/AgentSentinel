@@ -1,5 +1,9 @@
 # Architecture
 
+## Phase 6 local operations
+
+Nginx serves the built dashboard and forwards /api/ without buffering. PostgreSQL stores claims and evaluator summaries. The solo worker pulses Redis and checks stale claims every ten seconds. Authentication and submission limits are per API process. A database lock serializes active-job checks for each owner. The optional monitoring overlay scrapes the API internally and provisions Grafana. Telemetry uses route templates, fixed state names and aggregate counts. See [operations](OPERATIONS.md).
+
 ## Phase 5 dashboard
 
 React Router maps workspace pages. A session-scoped TanStack Query client owns server state. The Fetch adapter uses a same-origin Vite proxy and streams persisted SSE events. A new session receives an empty cache. Selection is validated through POST /policies before creation and submission. The dashboard reads aggregate metrics and comparisons from the service. Only presentation labels, status counts and formatting are local. See [dashboard contracts](../frontend/README.md).

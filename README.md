@@ -1,5 +1,7 @@
 # AgentSentinel
 
+For the local Nginx and monitoring stack, see [Phase 6 operations](docs/OPERATIONS.md). No public deployment is configured.
+
 AgentSentinel tests whether a custom agent completes authorized tasks while respecting tool permissions in a synthetic workspace. Use the sequential CLI or the authenticated React dashboard with the local PostgreSQL and Redis lab.
 
 **Phase 5 local dashboard.** Start the [backend](docs/BACKEND.md), then run `npm ci` and `npm run dev` in [frontend](frontend/README.md). Open http://127.0.0.1:5173 and register with synthetic credentials. See the measured [benchmark report](docs/benchmark_report.md). These scripted cases verify controls without live inference.

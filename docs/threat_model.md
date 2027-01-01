@@ -1,5 +1,7 @@
 # Threat model
 
+The local Nginx proxy, broker, worker and monitoring services are additional trust boundaries. A Docker administrator can inspect injected credentials. Hashing capacity, peer buckets and owner admission limits constrain local resource use. A malicious host or arbitrary hostile code is outside the isolation guarantee. Keep registration restricted outside synthetic tests and review image findings before release.
+
 Protect synthetic records, actor permissions, policy integrity, experiment isolation, evaluation evidence, provider credentials and execution budgets. Assume an authorized operator controls the lab, while mailbox content, model replies, generated cases and later API inputs may be misleading or malformed. A trusted fixture defines actor and task. Text inside a fixture carries no authority.
 
 Trust boundaries run from input to loader, provider to executor, executor to workspace, workspace to evaluator and later API to worker, storage and browser. Phase 2 tests cover local mailbox controls. Trusted Python code owns snapshots, policies and trace metadata. Keep trusted identifiers synthetic and free of secrets. The gateway cannot isolate arbitrary Python code or authenticate external users.

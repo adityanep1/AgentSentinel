@@ -1,0 +1,8 @@
+*
+!package*.json
+!.npmrc
+!src/
+!src/**
+!index.html
+!vite.config.js
+!nginx.conf

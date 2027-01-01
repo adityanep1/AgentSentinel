@@ -1,5 +1,6 @@
 **
 !requirements-backend.txt
+!requirements-telemetry.txt
 !alembic.ini
 !backend/
 !backend/**

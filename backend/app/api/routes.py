@@ -1,11 +1,14 @@
 import csv
+import os
 import io
 import json
 from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import select
+from sqlalchemy import func, select
+from backend.app.limits import admit
+from backend.app.models.entities import User
 from sqlalchemy.orm import Session
 
 from backend.app.auth import identity
@@ -49,6 +52,7 @@ def configure(owner: Owner, selection: Selection) -> Selection:
 
 @router.post("/experiments", status_code=201)
 def create(owner: Owner, db: DB, selection: Selection) -> View:
+    admit("create:" + str(owner), int(os.getenv("RUN_PER_MINUTE", "20")))
     exp = Experiment(owner=owner, config=selection.model_dump(), total=len(selection.scenarios))
     db.add(exp)
     db.flush()
@@ -71,7 +75,13 @@ def details(eid: UUID, owner: Owner, db: DB) -> View:
 
 @router.post("/experiments/{eid}/run", status_code=202)
 def start(eid: UUID, owner: Owner, db: DB) -> View:
+    admit("run:" + str(owner), int(os.getenv("RUN_PER_MINUTE", "20")))
+    db.get(User, owner, with_for_update=True)
     exp = owned(db, owner, eid, lock=True)
+    active = db.scalar(select(func.count()).select_from(Experiment).where(
+        Experiment.owner == owner, Experiment.status.in_(("queued", "running"))))
+    if exp.status == "created" and active >= int(os.getenv("MAX_ACTIVE", "3")):
+        raise HTTPException(429, "Too many active experiments")
     transition(db, exp, "queued")
     db.commit()
     try:

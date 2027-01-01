@@ -1,0 +1,10 @@
+# Dot-source in the repository root for an independent acceptance stack.
+$env:COMPOSE_PROJECT_NAME = 'sentinel6'
+$env:COMPOSE_PROFILES = 'app'
+$env:COMPOSE_ENV_FILES = '.env.backend'
+$env:WEB_PORT = '59080'
+$env:API_PORT = '59000'
+$env:PG_PORT = '55438'
+$env:REDIS_PORT = '56380'
+$env:STALE_SECONDS = '20'
+$env:LAB_PROXY = 'http://127.0.0.1:59080'

@@ -3,7 +3,10 @@ from collections.abc import Iterator
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, Response
+from fastapi import APIRouter, Header, Response, Request
+from backend.app.auth import digest
+from backend.app.models.entities import Token
+from sqlalchemy import func
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
@@ -17,12 +20,15 @@ router = APIRouter()
 TERMINAL = {"completed", "failed", "cancelled"}
 
 
-def replay(eid: UUID, owner: UUID, cursor: int) -> Iterator[str]:
+def replay(eid: UUID, owner: UUID, cursor: int, token: str) -> Iterator[str]:
     # Bound subscription lifetime and release connections between polls.
     deadline = time.monotonic() + 60
     heartbeat = time.monotonic()
     while time.monotonic() < deadline:
         with Session() as db:
+            if not db.scalar(select(Token.id).where(Token.digest == token,
+                             Token.user_id == owner, Token.expires > func.now())):
+                return
             terminal = db.scalar(select(Experiment.status).where(
                 Experiment.id == eid, Experiment.owner == owner)) in TERMINAL
             rows = db.scalars(select(Event).join(Experiment).where(
@@ -43,9 +49,10 @@ def replay(eid: UUID, owner: UUID, cursor: int) -> Iterator[str]:
 
 
 @router.get("/experiments/{eid}/stream", responses={200: {"content": {"text/event-stream": {}}}})
-def stream(eid: UUID, owner: Owner, db: DB,
+def stream(eid: UUID, owner: Owner, db: DB, request: Request,
            last_event_id: Annotated[int, Header(ge=0, le=100000)] = 0) -> Response:
     owned(db, owner, eid)
     db.close()
-    return StreamingResponse(replay(eid, owner, last_event_id), media_type="text/event-stream",
+    token = digest(request.headers["authorization"].split(maxsplit=1)[1])
+    return StreamingResponse(replay(eid, owner, last_event_id, token), media_type="text/event-stream",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})

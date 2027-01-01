@@ -1,6 +1,6 @@
 # Windows, CPython 3.12. Direct dependencies and their full dependency set.
 pydantic==2.12.5
-pytest==9.0.2
+pytest==9.0.3
 annotated-types==0.9.0
 colorama==0.4.6
 iniconfig==2.3.1

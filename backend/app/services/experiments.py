@@ -7,6 +7,7 @@ from backend.app.repository import event, transition
 from backend.app.schemas.contracts import Selection, Trace
 from core.evaluation.metrics import CaseResult
 from core.evaluation.benchmark import benchmark
+from backend.app.telemetry import log
 
 
 class Stopped(Exception):
@@ -43,6 +44,7 @@ def execute(eid: UUID) -> None:
     except Stopped:
         return
     except Exception:
+        log("worker", "execution_failed", "ERROR", experiment_id=str(eid))
         with Session.begin() as db:
             exp = db.get(Experiment, eid, with_for_update=True)
             if exp.status == "running":

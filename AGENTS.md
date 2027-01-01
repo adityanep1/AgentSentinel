@@ -1,6 +1,6 @@
 # Engineering instructions
 
-Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). The local lab includes the [Phase 5 dashboard](frontend/README.md). Wait for separate approval before Phase 6 or additional live runs.
+Read [the specification](docs/PROJECT_SPECIFICATION.md) in full, then [requirements](docs/REQUIREMENTS.md), [architecture](docs/architecture.md), [security](docs/SECURITY.md) and the selected [task](docs/TASKS.md). See [Phase 6 operations](docs/OPERATIONS.md) and [open release findings](docs/PHASE6.md). Keep disruptive checks in the dedicated acceptance project. Wait for separate approval before extensions, deployment or additional live runs.
 
 Keep oracle expectations outside provider requests. Never export Evidence, raw snapshots, responses or results. Run paired offline checks after changing the catalog, policy or evaluator. Version fixture and expectation changes together.
 

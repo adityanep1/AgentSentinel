@@ -238,6 +238,7 @@ export default function App() {
     [session],
   );
   function logout(expired = false) {
+    if (!expired) api("/auth/logout", {body: {}, raw: true}).catch(() => {});
     cache.clear();
     set(null);
     mark(expired);

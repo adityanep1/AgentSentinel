@@ -9,10 +9,15 @@ from backend.app.api.stream import router as streams
 from backend.workers.celery_app import app as queue
 from backend.app.auth import router as auth
 from backend.app.database.session import engine
+from backend.app.limits import BodyLimit
+from backend.app.telemetry import Observe, metrics
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="AgentSentinel", version="1.0")
+    app.add_middleware(BodyLimit)
+    app.add_middleware(Observe)
+    app.get("/metrics", include_in_schema=False)(metrics)
     app.include_router(auth, prefix="/api/v1")
     app.include_router(router, prefix="/api/v1")
     app.include_router(streams, prefix="/api/v1")

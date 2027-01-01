@@ -3,7 +3,7 @@
 Use synthetic usernames and passwords only. Run PowerShell from the repository root with Docker Desktop running Linux containers. The Python 3.12 virtual environment must already exist. The configuration command appends missing random passwords to ignored .env.backend. Keep it private and retain it with the volumes. Changing the file does not reset PostgreSQL credentials.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-backend.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-backend.txt -r requirements-telemetry.txt
 .\.venv\Scripts\python.exe -m backend.app.config
 docker compose --env-file .env.backend --profile app up -d --build --wait
 .\.venv\Scripts\python.exe -m backend.smoke
@@ -39,6 +39,7 @@ All paths below use /api/v1. Register and log in with a lowercase username start
 | Method | Path | Purpose |
 | --- | --- | --- |
 | POST | /auth/register, /auth/login | Create account, obtain one-hour opaque token |
+| POST | /auth/logout | Revoke the current session and close its active streams at the next database poll |
 | GET | /health, /ready | Process, PostgreSQL and broker probes. Readiness does not verify worker availability |
 | GET | /scenarios, /models, /policies | Reviewed identifiers, scripted provider and profiles |
 | POST | /policies | Validate selection without changing shared rules |
@@ -61,4 +62,4 @@ Created may queue or cancel. Queued may run, fail or cancel. Running may complet
 
 Redis carries JSON tasks with an experiment UUID. Late acknowledgement and unique claims make duplicate deliveries harmless. Transient claim errors get at most two retries. Execution errors fail without replaying partial work. A worker timer checks every 30 seconds for queued or running jobs with no event for five minutes and fails them. Restart a stopped worker to resume sweeping. Publishing and SQL commit are separate operations. Check experiment status after a queue error. Partial rows remain inspectable and no aggregate is published on failure.
 
-Keep the stack local. Open registration, no rate limiting, local HTTP and persistent lab data are unsuitable for shared deployment. No model credentials or live providers are needed.
+Keep the stack local. See [operations](OPERATIONS.md) for registration controls, admission limits and monitoring. No model credentials or live providers are needed.

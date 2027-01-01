@@ -1,5 +1,7 @@
 # Requirements and baseline
 
+Phase 6 delivered the local R5–R7 implementation. See [operations](OPERATIONS.md) and [acceptance limitations](PHASE6.md). Public deployment remains out of scope. The Phase 0 and MVP inventories below are historical.
+
 [Specification](PROJECT_SPECIFICATION.md) sections 1–16 define the target. The phase sequence and approval boundaries follow the master instructions. Proposed defaults below are reviewable design choices.
 
 ## Phase 0 inventory

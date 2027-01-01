@@ -1,5 +1,7 @@
 # Testing strategy
 
+Phase 6 adds private telemetry and admission tests, Chromium and Firefox through the compiled proxy, real interruption drills and bounded Locust checks. See [operations](OPERATIONS.md) for isolated startup, [results](PHASE6.md) for observed limits. Do not run fault drills or Locust against shared services.
+
 Phase 5 uses [Vitest and Playwright](../frontend/README.md). Use the running Compose stack for browser tests. Verify a synthetic account, two 24-case scripted profiles, authenticated stream, sanitized trace, three utility regressions, downloads and mobile navigation. Keep screenshots, browser state and test artifacts out of version control.
 
 Phase 4 adds five opt-in [PostgreSQL and Redis checks](BACKEND.md) including a transactional fresh-schema migration, separate API and worker processes, CLI comparison, replay, redelivery and controlled failures. Reserve port 58139 and use a dedicated lab. Tests select a random queue. Default offline collection skips this module.

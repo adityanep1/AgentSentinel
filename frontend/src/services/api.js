@@ -41,6 +41,7 @@ export function client(token, expire) {
             ? "Username unavailable."
             : "This operation is unavailable in the current state.",
         422: "Check your input and try again.",
+        429: "Lab limit reached. Retry in a minute.",
       };
       throw Object.assign(
         Error(

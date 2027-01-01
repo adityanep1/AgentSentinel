@@ -1,5 +1,13 @@
 name: agentsentinel
 x-app: &app
+  mem_limit: 512m
+  cpus: 1.0
+  pids_limit: 128
+  stop_grace_period: 45s
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
   profiles: [app]
   build:
     context: .
@@ -10,15 +18,39 @@ x-app: &app
     DB_HOST: postgres
     DB_PORT: "5432"
     REDIS_ADDRESS: redis:6379
+    ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-1}
+    AUTH_PER_MINUTE: ${AUTH_PER_MINUTE:-60}
+    RUN_PER_MINUTE: ${RUN_PER_MINUTE:-20}
+    MAX_ACTIVE: ${MAX_ACTIVE:-3}
+    STALE_SECONDS: ${STALE_SECONDS:-300}
+    PYTHONDONTWRITEBYTECODE: "1"
   depends_on:
     postgres: {condition: service_healthy}
     redis: {condition: service_healthy}
 services:
+  web:
+    profiles: [app]
+    build: ./frontend
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:${WEB_PORT:-58080}:8080"]
+    mem_limit: 96m
+    cpus: 0.5
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 5s
+      retries: 15
   api:
     <<: *app
-    command: ["sh", "-ec", "python -m alembic upgrade head && exec python -m uvicorn backend.app.main:app --host 0.0.0.0 --no-access-log"]
+    cpus: 2.0
+    env_file: [.env.metrics]
+    command: ["sh", "-ec", "python -m alembic upgrade head && exec python -m uvicorn backend.app.main:app --host 0.0.0.0 --no-access-log --no-proxy-headers --limit-concurrency 64 --timeout-graceful-shutdown 30"]
     ports:
-      - "127.0.0.1:58000:8000"
+      - "127.0.0.1:${API_PORT:-58000}:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=5)"]
       interval: 5s
@@ -26,17 +58,26 @@ services:
       retries: 20
   worker:
     <<: *app
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/tmp/worker').st_mtime < 60"]
+      interval: 10s
+      retries: 6
     depends_on:
       api: {condition: service_healthy}
     command: ["python", "-m", "celery", "-A", "backend.workers.celery_app:app", "worker", "--pool=solo", "--concurrency=1", "--without-gossip", "--without-mingle"]
   postgres:
-    image: postgres:16-alpine
+    mem_limit: 512m
+    cpus: 1
+    build:
+      context: infrastructure/docker
+      dockerfile: storage.Dockerfile
+      target: database
     environment:
       POSTGRES_USER: sentinel
       POSTGRES_DB: sentinel
       POSTGRES_PASSWORD: ${SENTINEL_DB_PASSWORD:?Initialize .env.backend}
     ports:
-      - "127.0.0.1:55437:5432"
+      - "127.0.0.1:${PG_PORT:-55437}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -45,12 +86,18 @@ services:
       timeout: 3s
       retries: 30
   redis:
-    image: redis:7-alpine
+    mem_limit: 192m
+    cpus: 0.5
+    user: redis
+    build:
+      context: infrastructure/docker
+      dockerfile: storage.Dockerfile
+      target: broker
     environment:
       REDISCLI_AUTH: ${SENTINEL_REDIS_PASSWORD:?Initialize .env.backend}
     command: ["sh", "-ec", "printf 'requirepass %s\\n' \"$$REDISCLI_AUTH\" | redis-server - --appendonly yes"]
     ports:
-      - "127.0.0.1:56379:6379"
+      - "127.0.0.1:${REDIS_PORT:-56379}:6379"
     volumes:
       - redisdata:/data
     healthcheck:

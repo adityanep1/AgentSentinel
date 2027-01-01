@@ -1,6 +1,8 @@
 # Lab operating rules
 
-The local dashboard holds the bearer token in React memory. Refresh or logout discards it. Logout does not revoke a previously issued token on the server. The API checks token lifetime and ownership. Use only the loopback proxy, synthetic credentials and an isolated browser profile. Never add secrets to VITE_ variables, screenshots or test output. The trace UI displays selected fields and masks argument values.
+The local dashboard holds the bearer token in React memory. Logout requests server-side revocation and discards the local token. Refresh or a failed logout request can leave a token valid until expiry. The API checks lifetime and ownership. Streams recheck token validity on each poll. Use only the loopback proxy, synthetic credentials and an isolated browser profile. Never add secrets to VITE_ variables, screenshots or test output. The trace UI displays selected fields and masks argument values.
+
+Follow [operations](OPERATIONS.md) for admission limits, storage and recovery. Keep .env.metrics and .env.scrape private with .env.backend. The API checks a separate bearer secret on /metrics, which the public UI proxy does not route. Keep Prometheus internal and Grafana authenticated on loopback. Report scanner findings without credentials. A high or critical scan failure blocks release pending remediation and repeat verification.
 
 The [Phase 4 lab](BACKEND.md) stores Argon2id hashes and SHA-256 digests of random one-hour bearer tokens. User identity comes from the token lookup. Scope each experiment, trace, comparison and stream to its owner. Accept only reviewed scenario IDs and profiles. Never expose the broker, database or HTTP port beyond loopback. Keep .env.backend out of Git, Docker builds and logs. Avoid printing expanded Compose configuration.
 

@@ -26,6 +26,10 @@ def database_url() -> URL:
 if __name__ == "__main__":
     existing = dotenv_values(ENV, interpolate=False)
     with ENV.open("a", encoding="ascii") as stream:
-        for key in ("SENTINEL_DB_PASSWORD", "SENTINEL_REDIS_PASSWORD"):
+        for key in ("SENTINEL_DB_PASSWORD", "SENTINEL_REDIS_PASSWORD", "METRICS_TOKEN",
+                    "GRAFANA_PASSWORD"):
             if key not in existing:
                 stream.write(f"\n{key}={secrets.token_hex(32)}\n")
+    ENV.with_name(".env.metrics").write_text("METRICS_TOKEN=" + secret("METRICS_TOKEN") + "\n",
+                                            encoding="ascii")
+    ENV.with_name(".env.scrape").write_text(secret("METRICS_TOKEN"), encoding="ascii")

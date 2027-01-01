@@ -1,6 +1,6 @@
 -r requirements-offline.txt
 httpx==0.28.1
-python-dotenv==1.2.1
+python-dotenv==1.2.2
 anyio==4.17.0
 certifi==2026.11.20
 h11==0.16.0

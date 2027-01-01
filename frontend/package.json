@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "lint": "eslint src e2e",
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
@@ -28,6 +29,7 @@
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@vitejs/plugin-react": "5.2.0",
+    "eslint": "9.39.5",
     "jsdom": "27.4.0",
     "prettier": "3.10.3",
     "react-is": "19.3.1",

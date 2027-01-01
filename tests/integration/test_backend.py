@@ -34,6 +34,43 @@ from core.evaluation.benchmark import Report
 ROOT = "/api/v1"
 
 
+def test_private_telemetry(monkeypatch, capsys):
+    secret = token_urlsafe(32)
+    monkeypatch.setenv("METRICS_TOKEN", secret)
+    with TestClient(create_app()) as client:
+        assert client.get("/metrics").status_code == 404
+        marker = str(uuid4())
+        result = client.get(f"{ROOT}/experiments/{marker}")
+        assert len(result.headers["x-request-id"]) == 32
+        metrics = client.get("/metrics", headers={"Authorization": "Bearer " + secret})
+        assert metrics.status_code == 200
+        assert 'lab_ready{service="postgres"} 1.0' in metrics.text
+        assert 'lab_ready{service="redis"} 1.0' in metrics.text
+        assert 'lab_cases{verdict="success"}' in metrics.text
+        output = capsys.readouterr().out + metrics.text
+        assert marker not in output and secret not in output
+
+
+def test_admission_and_revocation(monkeypatch):
+    with TestClient(create_app()) as client:
+        client.headers.update(user(client))
+        monkeypatch.setenv("ALLOW_REGISTRATION", "0")
+        credentials = {"username": "testlab", "password": token_urlsafe(18)}
+        assert client.post(ROOT + "/auth/register", json=credentials).status_code == 403
+        assert client.post(ROOT + "/auth/login", content=b"x" * 16385).status_code == 413
+        monkeypatch.setenv("AUTH_PER_MINUTE", "0")
+        assert client.post(ROOT + "/auth/login", json=credentials).status_code == 429
+        monkeypatch.setenv("RUN_PER_MINUTE", "1")
+        path = ROOT + "/experiments"
+        eid = client.post(path, json={}).json()["id"]
+        assert client.post(path, json={}).status_code == 429
+        monkeypatch.setenv("MAX_ACTIVE", "0")
+        assert client.post(f"{path}/{eid}/run").status_code == 429
+        assert client.post(ROOT + "/auth/logout").status_code == 204
+        assert client.get(path).status_code == 401
+        assert client.get(f"{path}/{eid}/stream").status_code == 401
+
+
 def user(client):
     data = dict(username="u" + uuid4().hex, password=token_urlsafe(24))
     assert client.post(ROOT + "/auth/register", json=data).status_code == 201

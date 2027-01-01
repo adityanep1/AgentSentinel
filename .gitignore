@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-ops/
 .pytest_cache/
 .coverage
 

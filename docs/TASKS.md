@@ -17,8 +17,8 @@ Phase 0 approved. P1-01 complete (8 tests passed, pins in requirements-offline.t
 | P4-02 | High | P4-01 | Complete in the [local lab](BACKEND.md). Redis, Celery, cancellation, failure recovery, duplicate delivery and SSE resume tested. 139 tests passed. Stop before Phase 5 |
 | P5-01 | High | P4-02 | Complete locally. Authenticated overview, configuration, history, cancellation and resumable progress. See [dashboard](../frontend/README.md) |
 | P5-02 | High | P5-01 | Complete locally. Scenario library, policy profiles, traces, paired scripted comparison and both downloads verified. Only the scripted model is available. Stop before Phase 6 |
-| P6-01 | High | P5-02 | Build isolated Compose services and GitHub Actions checks. Verify fresh startup, restricted networks and failing-test detection |
-| P6-02 | High | P6-01 | Add Locust profile, Prometheus and Grafana, deployment and recovery instructions. Demonstrate measured load, recovery and sanitized telemetry |
+| P6-01 | High | P5-02 | Local proxy, admission controls and CI implemented. Hosted workflow unexecuted. Release blocked by monitoring image findings |
+| P6-02 | High | P6-01 | Local metrics, Grafana, bounded load and real interruption drills verified. See [measurements and release gate](PHASE6.md). No public deployment |
 | EXT-01 | Later | P6-02 | Add one additional simulator or model per review. Reuse contract and isolation suites |
 | EXT-02 | Later | P6-02 | Evaluate controlled generated variants and advisory AI labels. Validate and deduplicate inputs and prove labels cannot alter verdicts |
 
